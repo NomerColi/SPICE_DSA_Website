@@ -126,7 +126,7 @@ function testSection(test) {
 }
 
 function runCard(data) {
-  const game = data.game === "graph-cube" ? "Graph Cube" : "The Haunted Cube";
+  const game = data.game === "graph-cube" ? "The Graph Cube" : "The Haunted Cube";
   const who = data.name ? data.name : Number.isInteger(data.group) ? `Group ${data.group}` : "";
   const pre = data.tests.find((t) => t.phase === "pre");
   const post = data.tests.find((t) => t.phase === "post");
@@ -145,14 +145,36 @@ function runCard(data) {
   return card;
 }
 
+// The game is chosen first (Cho); then the field asks for that game's code or name.
+const chosenGame = () => ($("lookup").querySelector('input[name="game"]:checked') || {}).value;
+
+for (const radio of document.querySelectorAll('input[name="game"]')) {
+  radio.addEventListener("change", () => {
+    const haunted = chosenGame() === "haunted-cube";
+    const input = $("code");
+    $("code-label").textContent = haunted ? "Your review code" : "Your name";
+    $("code-hint").textContent = haunted
+      ? "The 4-digit code on your results screen after the post test."
+      : "The name you typed in the game.";
+    input.placeholder = haunted ? "1234" : "Your name";
+    input.inputMode = haunted ? "numeric" : "text";
+    input.maxLength = haunted ? 4 : 24;
+    input.value = "";
+    $("lookup-field").hidden = false;
+    setStatus($("lookup-status"), "");
+    $("results").replaceChildren();
+    input.focus();
+  });
+}
+
 $("lookup").addEventListener("submit", async (event) => {
   event.preventDefault();
   const typed = $("code").value.trim();
   const status = $("lookup-status");
   $("results").replaceChildren();
-  // Only digits means a review code; anything else is a Graph Cube name.
-  const isCode = /^\d+$/.test(typed);
-  if (isCode && typed.length !== 4) {
+  // The Haunted Cube is looked up by review code, the Graph Cube by name (Cho).
+  const isCode = chosenGame() === "haunted-cube";
+  if (isCode && !/^\d{4}$/.test(typed)) {
     setStatus(status, "The review code is 4 digits.", true);
     return;
   }

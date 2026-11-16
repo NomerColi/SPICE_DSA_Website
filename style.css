@@ -69,9 +69,18 @@ main { max-width: 860px; margin: 0 auto; padding: 0 16px 48px; }
 }
 
 label { font-weight: 800; font-size: 1.1rem; }
+.games { border: 0; margin: 0 0 18px; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.games legend { font-weight: 800; font-size: 1.1rem; margin-bottom: 10px; padding: 0; }
+.game {
+  flex: 1 1 200px; display: flex; align-items: center; gap: 10px; cursor: pointer;
+  padding: 14px 16px; border-radius: 12px; border: 2px solid var(--panel-edge); background: #0b0814;
+}
+.game input { accent-color: var(--pumpkin); margin: 0; width: 18px; height: 18px; }
+.game:has(input:checked) { border-color: var(--pumpkin); background: rgba(255, 153, 61, 0.1); color: var(--pumpkin); }
+.game:has(input:focus-visible) { outline: 3px solid var(--pumpkin); outline-offset: 2px; }
 .hint { color: var(--soft); margin: 4px 0 14px; font-size: 0.95rem; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; }
-input {
+#code {
   flex: 1 1 220px; max-width: 320px; font: 600 1.3rem "JetBrains Mono", monospace; letter-spacing: 1px;
   background: #0b0814; color: var(--pumpkin);
   border: 2px solid var(--panel-edge); border-radius: 10px; padding: 6px 10px;

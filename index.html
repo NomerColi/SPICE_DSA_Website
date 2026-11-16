@@ -30,13 +30,18 @@
   <main>
     <section id="page-results" role="tabpanel" aria-labelledby="tab-results">
       <form id="lookup" class="card" autocomplete="off">
-        <label for="code">Your review code or name</label>
-        <p class="hint"><b>The Haunted Cube:</b> the 4-digit code on your results screen after the post test.<br>
-          <b>Graph Cube:</b> the name you typed in the game.</p>
-        <div class="row">
-          <input id="code" name="code" maxlength="24" required
-                 placeholder="1234 or your name" aria-describedby="lookup-status">
-          <button type="submit">Show my answers</button>
+        <fieldset class="games">
+          <legend>Which game did you play?</legend>
+          <label class="game"><input type="radio" name="game" value="haunted-cube" required> The Haunted Cube</label>
+          <label class="game"><input type="radio" name="game" value="graph-cube"> The Graph Cube</label>
+        </fieldset>
+        <div id="lookup-field" hidden>
+          <label for="code" id="code-label"></label>
+          <p class="hint" id="code-hint"></p>
+          <div class="row">
+            <input id="code" name="code" required aria-describedby="lookup-status">
+            <button type="submit">Show my answers</button>
+          </div>
         </div>
         <p id="lookup-status" class="status" role="status"></p>
       </form>
