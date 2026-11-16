@@ -69,7 +69,7 @@ main { max-width: 860px; margin: 0 auto; padding: 0 16px 48px; }
 }
 
 label { font-weight: 800; font-size: 1.1rem; }
-.games { border: 0; margin: 0 0 18px; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.games { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
 .games legend { font-weight: 800; font-size: 1.1rem; margin-bottom: 10px; padding: 0; }
 .game {
   flex: 1 1 200px; display: flex; align-items: center; gap: 10px; cursor: pointer;
@@ -92,6 +92,9 @@ form button {
 }
 form button:disabled { opacity: 0.6; cursor: wait; }
 .status { min-height: 1.4em; margin: 12px 0 0; color: var(--soft); }
+/* No empty gap under the game choice: the field and an empty status take no room until used. */
+#lookup-field { margin-top: 18px; }
+.status:empty { min-height: 0; margin: 0; }
 .status.error { color: var(--wrong); }
 
 /* Results */
