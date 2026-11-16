@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SPICE Review</title>
+  <meta name="description" content="Review your SPICE pre and post tests and see the Haunted Cube leaderboard.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="sky" aria-hidden="true"><div class="moon"></div></div>
+
+  <header>
+    <svg class="ghost" viewBox="0 0 64 72" aria-hidden="true">
+      <path d="M32 4C17 4 8 15 8 30v34l8-6 8 6 8-6 8 6 8-6 8 6V30C56 15 47 4 32 4z"/>
+      <circle cx="24" cy="30" r="4"/><circle cx="40" cy="30" r="4"/>
+    </svg>
+    <h1>SPICE Review</h1>
+    <p class="tagline">See how you did, and why the right answers are right.</p>
+  </header>
+
+  <nav role="tablist" aria-label="Pages">
+    <button role="tab" id="tab-results" aria-controls="page-results" aria-selected="true">My results</button>
+    <button role="tab" id="tab-board" aria-controls="page-board" aria-selected="false">Haunted Cube leaderboard</button>
+  </nav>
+
+  <main>
+    <section id="page-results" role="tabpanel" aria-labelledby="tab-results">
+      <form id="lookup" class="card" autocomplete="off">
+        <label for="code">Your review code or name</label>
+        <p class="hint"><b>The Haunted Cube:</b> the 4-digit code on your results screen after the post test.<br>
+          <b>Graph Cube:</b> the name you typed in the game.</p>
+        <div class="row">
+          <input id="code" name="code" maxlength="24" required
+                 placeholder="1234 or your name" aria-describedby="lookup-status">
+          <button type="submit">Show my answers</button>
+        </div>
+        <p id="lookup-status" class="status" role="status"></p>
+      </form>
+      <div id="results"></div>
+    </section>
+
+    <section id="page-board" role="tabpanel" aria-labelledby="tab-board" hidden>
+      <div class="card">
+        <p class="hint">Best run per group. Total = pre-test × 0.4 + post-test × 0.6; ties go to the faster run.</p>
+        <p id="board-status" class="status" role="status"></p>
+        <div class="table-wrap"><table id="board" hidden>
+          <thead><tr><th>#</th><th>Group</th><th>Time</th><th>Pre-test</th><th>Post-test</th><th>Total</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>SPICE · Data structures in VR</footer>
+  <script src="app.js"></script>
+</body>
+</html>
