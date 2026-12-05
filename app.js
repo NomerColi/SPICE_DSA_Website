@@ -232,17 +232,3 @@ async function loadBoard() {
     setStatus(status, `Couldn't load the leaderboard: ${error.message}`, true);
   }
 }
-
-// ---------- Tabs ----------
-
-function showTab(tab) {
-  for (const button of document.querySelectorAll('[role="tab"]')) {
-    const on = button === tab;
-    button.setAttribute("aria-selected", on);
-    $(button.getAttribute("aria-controls")).hidden = !on;
-  }
-  if (tab.id === "tab-board" && !boardLoaded) loadBoard();
-}
-
-for (const button of document.querySelectorAll('[role="tab"]'))
-  button.addEventListener("click", () => showTab(button));

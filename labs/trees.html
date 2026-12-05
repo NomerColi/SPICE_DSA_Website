@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Treeverse VR Lab</title>
+<style>
+:root{
+  --navy:#10243d;--blue:#193d5d;--teal:#18b7ad;--gold:#f4b942;
+  --coral:#ee7866;--ink:#172839;--muted:#718594;--line:#dce7ec;
+  --paper:#f5f9fb;--white:#fff;--shadow:0 18px 50px rgba(16,36,61,.14)
+}
+*{box-sizing:border-box}
+.scenario-toolbar{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.scenario-mode,.scenario-run{padding:7px 9px;border-radius:7px;font-size:10px;font-weight:800}.scenario-mode{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#cde1e5}.scenario-mode.active{background:var(--gold);border-color:var(--gold);color:var(--navy)}.scenario-run{border:0;background:var(--teal);color:#062d35}.scenario-layout{display:grid;grid-template-columns:1.1fr 1fr;gap:12px}.scenario-steps{display:grid;gap:5px;max-height:220px;overflow:auto}.scenario-step{display:grid;gap:3px;padding:8px 10px;border-left:3px solid rgba(255,255,255,.15);color:#aac3ca}.scenario-step strong{font-size:10px;color:#c7e5e3}.scenario-step span{font-size:10px;line-height:1.45}.scenario-step.active{border-left-color:var(--gold);background:rgba(244,185,66,.12);color:#fff}.scenario-code{margin:0;max-height:220px;overflow:auto;white-space:pre-wrap;border-radius:9px;padding:11px;background:#081a2e;color:#c9efea;font:10px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+.scenario-deck{display:none;padding:16px 20px 20px;border-top:1px solid rgba(255,255,255,.1);background:linear-gradient(180deg,#10243d,#0b1c31);color:#fff}.lab.activity-mode .scenario-deck{display:block}.lab.activity-mode .lab-title:before{content:"Activity arena • ";color:var(--gold)}.activity-question{display:grid;grid-template-columns:1.35fr .9fr;gap:12px;align-items:stretch}.activity-question-main,.activity-given{padding:12px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(255,255,255,.055)}.activity-kicker{color:var(--gold);font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}.activity-question h3{margin:5px 0 6px;font-size:15px;color:#fff}.activity-question p{margin:0;color:#c6dbe0;font-size:11px;line-height:1.5}.activity-given strong{display:block;color:#a8e9dd;font-size:10px;margin-bottom:5px}.activity-given span{display:block;color:#d9e9ec;font:10px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap}.activity-controls{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:12px 0}.activity-controls button{border:1px solid rgba(255,255,255,.16);border-radius:8px;background:rgba(255,255,255,.07);color:#e4f4f1;padding:8px 10px;font-size:10px;font-weight:850}.activity-controls button.primary-action{background:var(--gold);color:var(--navy);border-color:var(--gold)}.activity-controls .activity-progress{margin-left:auto;color:#a9c6cd;font-size:10px}.activity-step-note{display:grid;grid-template-columns:1.1fr .9fr;gap:12px}.activity-step-note .step-explain,.activity-step-note .step-output{padding:10px 12px;border-radius:10px;background:rgba(24,183,173,.1);border:1px solid rgba(24,183,173,.22)}.activity-step-note strong{display:block;color:#a8e9dd;font-size:9px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px}.activity-step-note p{margin:0;color:#d6e8ea;font-size:11px;line-height:1.5}.scenario-code-block{margin-top:12px}.scenario-code-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;color:#a8e9dd;font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}.scenario-code-label span{color:#a9c6cd;font-weight:500;letter-spacing:0;text-transform:none}.scenario-code-lines{margin:0;max-height:250px;overflow:auto;padding:10px 0;border-radius:10px;background:#061426;color:#bdd9dc;font:10px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;counter-reset:line}.code-line{display:block;padding:0 12px 0 38px;position:relative;white-space:pre}.code-line:before{content:attr(data-number);position:absolute;left:13px;color:#6f9098}.code-line.focus{background:rgba(244,185,66,.22);color:#fff;border-left:3px solid var(--gold);padding-left:35px}.code-line.focus:before{color:var(--gold);font-weight:900}.activity-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}.activity-steps .scenario-step{cursor:pointer;min-height:54px}.activity-steps .scenario-step.active{background:rgba(244,185,66,.13)}
+body{margin:0;background:#edf3f6;color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font:inherit;cursor:pointer}
+.app{min-height:100vh;display:grid;grid-template-columns:245px 1fr}
+.sidebar{background:linear-gradient(180deg,#10243d,#102e4c);color:#fff;padding:22px 15px;display:flex;flex-direction:column;gap:23px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px}
+.logo{width:39px;height:39px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(135deg,var(--teal),#8eead7);color:var(--navy);font-weight:950;font-size:21px}
+.brand strong{font-size:14px;letter-spacing:.05em}.brand small{display:block;color:#a9c0cb;font-size:10px;margin-top:3px}
+.label{margin:0 9px 7px;color:#91aebb;font-size:9px;text-transform:uppercase;letter-spacing:.13em}
+.nav{display:flex;flex-direction:column;gap:4px}.nav button{border:0;border-radius:10px;background:transparent;color:#c6d7de;text-align:left;padding:11px 12px;font-size:12px;display:flex;align-items:center;gap:10px}.nav button:hover,.nav button.active{background:rgba(24,183,173,.18);color:#fff}.nav button.active{box-shadow:inset 3px 0 var(--teal)}.nav i{color:var(--teal);font-style:normal;width:17px;text-align:center}
+.progress{margin-top:auto;padding:14px;border:1px solid rgba(255,255,255,.1);border-radius:15px;background:rgba(255,255,255,.08)}.progress h4{margin:0 0 6px;font-size:11px}.progress p{margin:0;color:#abc0ca;font-size:10px;line-height:1.45}.bar{height:7px;border-radius:10px;background:rgba(255,255,255,.13);margin-top:11px;overflow:hidden}.bar span{display:block;height:100%;width:30%;background:linear-gradient(90deg,var(--teal),var(--gold))}
+.main{min-width:0}.topbar{height:70px;background:rgba(255,255,255,.9);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;backdrop-filter:blur(12px)}.crumb{font-size:12px;color:var(--muted)}.crumb strong{color:var(--ink)}.top-right{display:flex;gap:9px;align-items:center}.badge{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:20px;background:#fff;padding:8px 11px}.mode{display:flex;gap:3px;padding:3px;background:#fff;border:1px solid var(--line);border-radius:24px}.mode button{border:0;border-radius:20px;background:transparent;color:var(--muted);font-size:10px;padding:7px 11px}.mode button.active{background:var(--navy);color:#fff}
+.content{padding:25px 28px 34px;display:grid;grid-template-columns:minmax(650px,1fr) 330px;gap:19px}.hero{grid-column:1/-1;display:flex;align-items:flex-end;justify-content:space-between}.eyebrow{color:#087b7b;font-size:10px;font-weight:850;letter-spacing:.15em;text-transform:uppercase}h1{color:var(--navy);font-size:28px;letter-spacing:-.04em;margin:5px 0}.hero p{margin:0;color:var(--muted);font-size:13px}.hero-actions{display:flex;gap:8px}.primary,.secondary{border-radius:10px;padding:10px 13px;font-size:11px;font-weight:850}.primary{border:0;background:var(--teal);color:#062d35}.secondary{border:1px solid var(--line);background:#fff;color:var(--navy)}
+.lab{background:var(--navy);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);min-height:690px}.lab.immersive{box-shadow:0 0 0 4px rgba(24,183,173,.35),0 28px 80px rgba(16,36,61,.4)}.lab-head{display:flex;align-items:center;justify-content:space-between;padding:17px 20px;color:#fff;border-bottom:1px solid rgba(255,255,255,.1)}.lab-title{font-size:13px;font-weight:850}.lab-sub{font-size:10px;color:#99b6c1;margin-top:4px}.live{font-size:10px;color:#a5e8dc;display:flex;align-items:center;gap:6px}.live i{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 15px var(--teal)}
+.scene{height:470px;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 40%,rgba(24,183,173,.19),transparent 31%),linear-gradient(180deg,#1a4564,#10243d 82%)}.scene:before{content:"";position:absolute;inset:0;opacity:.48;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:42px 42px;transform:perspective(450px) rotateX(57deg) scale(1.5) translateY(105px);transform-origin:bottom}.scene:after{content:"";position:absolute;left:12%;right:12%;bottom:12px;height:1px;background:linear-gradient(90deg,transparent,rgba(24,183,173,.8),transparent);box-shadow:0 0 20px rgba(24,183,173,.7)}
+.caption{position:absolute;top:18px;left:21px;z-index:5;color:#b8e5e1;font-size:10px;text-transform:uppercase;letter-spacing:.13em}.hud{position:absolute;right:18px;top:15px;z-index:5;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:350px}.hud span{padding:6px 8px;border:1px solid rgba(255,255,255,.12);border-radius:18px;color:#bfd8dd;background:rgba(0,0,0,.18);font-size:9px}
+.tree{position:absolute;inset:55px 30px 23px;z-index:3}.tree svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.edge{stroke:rgba(189,232,226,.72);stroke-width:.55;filter:drop-shadow(0 0 3px rgba(24,183,173,.5));transition:.25s}.edge.visited{stroke:var(--gold);stroke-width:1.15;filter:drop-shadow(0 0 5px rgba(244,185,66,.8))}
+.node{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#effbf8;color:var(--navy);font-weight:950;border:4px solid rgba(24,183,173,.42);box-shadow:0 0 0 5px rgba(24,183,173,.1),0 8px 25px rgba(0,0,0,.25);transition:.25s;cursor:pointer;z-index:4}.node:hover{transform:translate(-50%,-50%) scale(1.14)}.node.active{background:var(--gold);border-color:#fff1b5;box-shadow:0 0 0 9px rgba(244,185,66,.18),0 0 38px rgba(244,185,66,.85);transform:translate(-50%,-50%) scale(1.18)}.node.visited{background:#88e1d4;border-color:#d2fff5}.node.dim{opacity:.25}.node small{position:absolute;top:51px;color:#a2c2ca;font-size:9px;white-space:nowrap;font-weight:500}
+.controls{background:var(--navy);padding:15px 20px 20px;color:#fff}.type-tabs,.traversal-tabs{display:flex;gap:6px;flex-wrap:wrap}.type-tabs button,.traversal-tabs button{border:1px solid rgba(255,255,255,.13);border-radius:8px;background:rgba(255,255,255,.06);color:#c2d4db;font-size:10px;padding:8px 10px}.type-tabs button.active,.traversal-tabs button.active{background:var(--teal);border-color:var(--teal);color:#062d35;font-weight:850}.traversal-tabs{margin-top:9px}.traversal-tabs button.disabled{opacity:.35;cursor:not-allowed}.control-row{display:flex;align-items:center;gap:9px;margin-top:15px}.control-row button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:#fff}.control-row button.play{background:var(--gold);border:0;color:var(--navy)}.timeline{height:5px;flex:1;border-radius:8px;background:rgba(255,255,255,.13);overflow:hidden}.timeline span{display:block;height:100%;width:0;background:var(--gold);transition:.25s}.trail{display:flex;align-items:center;gap:7px;margin-top:12px;min-height:26px}.trail label{color:#89a4b0;font-size:9px;text-transform:uppercase;letter-spacing:.1em}.token{padding:5px 7px;border-radius:6px;background:rgba(255,255,255,.08);color:#c2d4db;font-size:10px}.token.current{background:var(--gold);color:var(--navy);font-weight:900}.token.visited{background:rgba(136,225,212,.35);color:#d9fff9}
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}.inspector{overflow:hidden}.inspector-head{padding:18px;border-bottom:1px solid var(--line)}.inspector-head h3{margin:0;color:var(--navy);font-size:15px}.inspector-head p{margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.5}.inspector-body{padding:16px}.info{padding:12px;border-radius:13px;background:var(--paper);border:1px solid #e4edf1;margin-bottom:12px}.info h4{margin:0 0 8px;color:#087b7b;font-size:10px;letter-spacing:.1em;text-transform:uppercase}.info p{margin:0;color:var(--muted);font-size:11px;line-height:1.5}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric{border:1px solid var(--line);border-radius:10px;padding:10px}.metric small{display:block;color:var(--muted);font-size:9px}.metric strong{display:block;color:var(--navy);font-size:15px;margin-top:4px}
+.activity{grid-column:1/-1;padding:18px}.activity-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.activity-head h2{margin:0;font-size:15px;color:var(--navy)}.activity-head p{margin:4px 0 0;font-size:11px;color:var(--muted)}.stations{display:flex;gap:6px;flex-wrap:wrap}.stations button{padding:8px 9px;border-radius:8px;border:1px solid var(--line);background:white;color:var(--muted);font-size:10px}.stations button.active{border-color:var(--teal);background:#edfbfa;color:#087b7b;font-weight:800}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{min-height:165px;padding:15px;border:1px solid #e3edf1;background:var(--paper);border-radius:14px}.card.accent{background:linear-gradient(135deg,#e7faf5,#fbfffe);border-color:#bde9e2}.card h3{margin:0 0 9px;color:var(--navy);font-size:12px}.card p{margin:0;color:var(--muted);font-size:11px;line-height:1.5}.card pre{margin:10px 0 0;padding:10px;border-radius:9px;background:var(--navy);color:#c9efea;font-size:9px;line-height:1.5;white-space:pre-wrap}.reveal,.simulate{margin-top:11px;padding:7px 9px;border:0;border-radius:8px;color:#fff;font-size:10px;font-weight:850}.reveal{background:var(--coral)}.simulate{margin-left:5px;background:var(--teal);color:#062d35}.answer{display:none!important;color:#087b7b!important;font-weight:850!important}.answer.show{display:block!important}.answer-panel{display:none;margin-top:12px;padding:15px;border-radius:14px;background:var(--navy);color:#fff}.answer-panel.show{display:block}.answer-panel h3{margin:0 0 7px;color:#a8e9dd;font-size:12px}.answer-panel p{margin:0;color:#c6dbe0;font-size:11px;line-height:1.5}.screen-map{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:12px 15px;border-radius:14px;background:var(--navy);color:#fff}.screen-map strong{font-size:11px}.screen-map span{margin-left:10px;color:#afc5ce;font-size:10px}.screen-map button{border:1px solid rgba(255,255,255,.18);background:transparent;color:#fff;border-radius:8px;padding:7px 9px;font-size:10px}
+.modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(7,22,38,.58);z-index:20;padding:20px}.modal.show{display:grid}.modal-card{width:100%;max-width:660px;max-height:85vh;overflow:auto;border-radius:20px;background:#fff;padding:22px;box-shadow:0 30px 90px rgba(0,0,0,.3)}.modal-card h2{margin:0;color:var(--navy);font-size:20px}.modal-card p{color:var(--muted);font-size:12px;line-height:1.55}.modal-card pre{padding:14px;border-radius:10px;background:var(--navy);color:#c8eeea;font-size:10px;line-height:1.6;white-space:pre-wrap}.close{float:right;border:0;border-radius:50%;background:#eef4f6;width:30px;height:30px}
+@media(max-width:1100px){.app{grid-template-columns:76px 1fr}.sidebar{padding:18px 10px}.brand div:not(.logo),.label,.progress{display:none}.brand{justify-content:center;padding:0}.nav button{justify-content:center;padding:12px}.content{grid-template-columns:1fr}.hero,.activity,.screen-map{grid-column:1}.inspector{grid-column:1}}
+@media(max-width:750px){.content{padding:16px 14px}.topbar{padding:0 14px}.badge{display:none}.hero{display:block}.hero-actions{margin-top:14px}.cards{grid-template-columns:1fr}.scene{height:450px}}
+.scenario-answer-key{margin-top:12px;padding:11px 12px;border-radius:10px;background:rgba(238,120,102,.12);border:1px solid rgba(238,120,102,.35)}.scenario-answer-key strong{display:block;color:#ffd0c8;font-size:9px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}.scenario-answer-key p{margin:0;color:#f5e5e2;font:10px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap}
+@media(max-width:750px){.activity-question,.activity-step-note{grid-template-columns:1fr}.activity-steps{grid-template-columns:1fr 1fr}.activity-controls .activity-progress{margin-left:0;width:100%}}
+.application-intro{grid-column:1/-1;padding:13px 15px;border-radius:14px;background:linear-gradient(135deg,#fff8e8,#f1fbf9);border:1px solid #e9e0c5;color:var(--navy)}.application-intro strong{font-size:12px}.application-intro p{margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.5}.application-card{min-height:265px;padding:16px;border:1px solid #e3edf1;background:#fff;border-radius:14px;box-shadow:0 8px 20px rgba(16,36,61,.06);display:flex;flex-direction:column}.application-card:hover{border-color:#a9ddd5;transform:translateY(-2px);transition:.2s}.application-card .application-type{display:inline-flex;align-self:flex-start;padding:5px 8px;border-radius:20px;background:#edfbfa;color:#087b7b;font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}.application-card h3{margin:10px 0 7px;color:var(--navy);font-size:13px}.application-card h4{margin:9px 0 3px;color:#087b7b;font-size:9px;letter-spacing:.08em;text-transform:uppercase}.application-card p{margin:0;color:var(--muted);font-size:10.5px;line-height:1.45}.application-card .application-complexity{margin-top:9px;color:var(--navy);font-weight:800}.application-card .application-prompt{margin-top:9px;padding:8px;border-left:3px solid var(--gold);background:#fffaf0;color:#7d5a12}.application-card .application-actions{display:flex;gap:6px;margin-top:auto;padding-top:12px}.application-card button{border-radius:8px;padding:7px 9px;font-size:9px;font-weight:850;border:1px solid var(--line);background:#f7fbfc;color:var(--navy)}.application-card button.primary-app{background:var(--teal);border-color:var(--teal);color:#062d35}.application-sources{margin-top:7px;color:#9aaeb5!important;font-size:9px!important}.application-sources a{color:#087b7b;text-decoration:none}.application-sources a:hover{text-decoration:underline}.lab.activity-mode.reconstruction-mode .type-tabs,.lab.activity-mode.reconstruction-mode .traversal-tabs,.lab.activity-mode.reconstruction-mode .control-row,.lab.activity-mode.reconstruction-mode .trail{display:none}.lab.activity-mode.reconstruction-mode .controls{padding-top:4px;min-height:18px}.reconstruction-mode .scene{background:radial-gradient(circle at 50% 40%,rgba(244,185,66,.16),transparent 30%),linear-gradient(180deg,#1a4564,#10243d 82%)}.content.applications-screen #lab,.content.applications-screen .inspector{display:none}.content.applications-screen .activity{grid-column:1/-1}
+@media(max-width:750px){.subset-studio-head{display:block}.subset-input{display:inline-block;margin-top:10px}.subset-layout{grid-template-columns:1fr}.subset-scene{min-width:620px}.subset-visual{overflow:auto}}
+@media(max-width:750px){.subset-studio-head{display:block}.subset-input{display:inline-block;margin-top:10px}.subset-layout{grid-template-columns:1fr}.subset-scene{min-width:620px}.subset-visual{overflow:auto}}
+.subsets-screen{grid-template-columns:1fr!important}.content.subsets-screen .hero{grid-column:1}.content.subsets-screen .subset-studio{grid-column:1;display:block!important}.content:not(.subsets-screen) .subset-studio{display:none!important}.content.subsets-screen .activity,.content.subsets-screen .lab,.content.subsets-screen .inspector{display:none!important}
+.subset-studio{padding:22px;background:linear-gradient(135deg,#ffffff 0%,#f7fbfc 100%);overflow:hidden}.subset-studio-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;padding-bottom:16px;border-bottom:1px solid var(--line)}.subset-studio-head h2{margin:4px 0 5px;color:var(--navy);font-size:22px;letter-spacing:-.03em}.subset-studio-head p{margin:0;color:var(--muted);font-size:11px;line-height:1.5}.subset-input{padding:10px 12px;border:1px solid #d7e8e7;border-radius:12px;background:#edfbfa;color:#087b7b;font:11px ui-monospace,SFMono-Regular,Consolas,monospace;white-space:nowrap}.subset-phase-rail{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:16px 0 12px}.subset-phase-rail button{display:grid;grid-template-columns:30px 1fr;text-align:left;gap:0 8px;padding:10px 11px;border:1px solid #dce7ec;border-radius:12px;background:#fff;color:var(--navy);transition:.2s}.subset-phase-rail button:hover,.subset-phase-rail button.active{border-color:#58cfc2;background:#edfbfa;box-shadow:0 7px 18px rgba(24,183,173,.12);transform:translateY(-1px)}.subset-phase-rail b{grid-row:1/3;color:#18a99e;font-size:11px}.subset-phase-rail span{font-size:11px;font-weight:900}.subset-phase-rail small{grid-column:2;color:var(--muted);font-size:9px;line-height:1.35;margin-top:3px}.subset-lesson-banner{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-bottom:14px;padding:12px 14px;border:1px solid #dae9ec;border-radius:14px;background:linear-gradient(100deg,#10243d,#174967);color:#fff}.subset-phase-kicker{display:block;color:var(--gold);font-size:9px;font-weight:900;letter-spacing:.14em}.subset-lesson-banner strong{display:block;margin:3px 0 2px;font-size:14px}.subset-lesson-banner p{margin:0;color:#bed5da;font-size:10px}.subset-lesson-rule{min-width:260px;padding:9px 11px;border-left:2px solid var(--teal);background:rgba(255,255,255,.06);border-radius:8px}.subset-lesson-rule span{display:block;color:#8ce2d7;font-size:8px;text-transform:uppercase;letter-spacing:.12em}.subset-lesson-rule b{display:block;color:#e8f7f6;font-size:10px;margin-top:3px}.subset-layout{display:grid;grid-template-columns:minmax(500px,1.18fr) minmax(360px,.82fr);gap:16px}.subset-visual,.subset-explain{min-width:0}.subset-section-label{margin-bottom:8px;color:#087b7b;font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}.subset-scene{height:420px;position:relative;border:1px solid #d2e4e8;border-radius:16px;background:radial-gradient(circle at 50% 10%,rgba(24,183,173,.15),transparent 45%),linear-gradient(180deg,#f5fbfb,#edf5f7);overflow:hidden}.subset-scene:before{content:"";position:absolute;inset:0;opacity:.65;background-image:linear-gradient(rgba(16,36,61,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(16,36,61,.04) 1px,transparent 1px);background-size:28px 28px}.subset-scene svg{position:absolute;inset:0;width:100%;height:100%;z-index:1;overflow:visible}.subset-edge{stroke:#b7c9ce;stroke-width:.55;transition:.25s}.subset-edge.include{stroke:#1ba99c}.subset-edge.exclude{stroke:#e87967}.subset-edge.visited{stroke-width:1.25;opacity:.85}.subset-edge.active{stroke:#f4b942;stroke-width:2;filter:drop-shadow(0 0 3px rgba(244,185,66,.75))}.subset-edge-label{font:800 2.8px Inter,system-ui,sans-serif;paint-order:stroke;stroke:#f5fbfb;stroke-width:1.1px;stroke-linejoin:round}.subset-edge-label.include{fill:#087b7b}.subset-edge-label.exclude{fill:#c45445}.subset-nodes{position:absolute;inset:0;z-index:2}.subset-node{position:absolute;transform:translate(-50%,-50%);width:76px;min-height:48px;padding:7px 4px;border:2px solid #bfd2d6;border-radius:11px;background:#fff;color:var(--navy);text-align:center;box-shadow:0 5px 12px rgba(16,36,61,.08);transition:.25s}.subset-node strong{display:block;font:900 11px ui-monospace,SFMono-Regular,Consolas,monospace}.subset-node small{display:block;color:#77909a;font-size:8px;margin-top:3px}.subset-node.visited{border-color:#75d5ca;background:#edfbfa}.subset-node.path{box-shadow:0 0 0 3px rgba(24,183,173,.15),0 6px 15px rgba(16,36,61,.1)}.subset-node.target{border-color:#f4b942}.subset-node.active{border-color:#f4b942;background:#fff4cf;box-shadow:0 0 0 4px rgba(244,185,66,.2),0 8px 22px rgba(244,185,66,.25);transform:translate(-50%,-50%) scale(1.06)}.subset-node.leaf:after{content:"OUTPUT";position:absolute;right:-8px;top:-8px;padding:2px 4px;border-radius:4px;background:#10243d;color:#c9efea;font-size:6px;letter-spacing:.08em}.subset-legend{display:flex;gap:9px;flex-wrap:wrap;padding:10px 2px 7px;color:var(--muted);font-size:9px}.subset-legend span:before{content:"";display:inline-block;width:8px;height:8px;margin-right:4px;border-radius:3px;background:#b7c9ce;vertical-align:-1px}.subset-legend .include:before{background:#1ba99c}.subset-legend .exclude:before{background:#e87967}.subset-legend .active:before{background:var(--gold)}.subset-legend .visited:before{background:#75d5ca}.subset-stack{display:flex;gap:9px;align-items:baseline;padding:10px 11px;border:1px solid #dce7ec;border-radius:10px;background:#fff;font-size:9px}.subset-stack span{color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.08em}.subset-stack strong{color:var(--navy);font:10px ui-monospace,SFMono-Regular,Consolas,monospace;white-space:nowrap;overflow:auto}.subset-question{min-height:68px;padding:12px 13px;border-left:4px solid var(--gold);border-radius:0 11px 11px 0;background:#fff8e7;color:#6c5116;font-size:11px;line-height:1.55}.subset-state-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}.subset-state{padding:9px;border:1px solid #dce7ec;border-radius:10px;background:#fff}.subset-state small{display:block;color:var(--muted);font-size:8px;text-transform:uppercase;letter-spacing:.08em}.subset-state strong{display:block;color:var(--navy);font:900 12px ui-monospace,SFMono-Regular,Consolas,monospace;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.subset-controls{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:10px 0}.subset-controls button{padding:8px 9px;border:1px solid #d7e2e6;border-radius:8px;background:#fff;color:var(--navy);font-size:10px;font-weight:850}.subset-controls button:hover{border-color:var(--teal)}.subset-controls .primary-action{border-color:var(--teal);background:var(--teal);color:#062d35}.subset-progress{margin-left:auto;color:var(--muted);font:9px ui-monospace,SFMono-Regular,Consolas,monospace}.subset-code-label{display:flex;gap:6px;align-items:center;margin:12px 0 6px;color:#087b7b;font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}.subset-code-label span{color:var(--navy)}.subset-code-label em{margin-left:auto;color:var(--muted);font-style:normal;font-weight:500;letter-spacing:0;text-transform:none}.subset-code{max-height:270px;overflow:auto;margin:0;padding:10px 0;border-radius:12px;background:#081a2e;color:#bcd7dc;font:10px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;counter-reset:line}.subset-code-line{display:block;position:relative;padding:0 10px 0 39px;white-space:pre}.subset-code-line:before{content:attr(data-number);position:absolute;left:12px;color:#698991}.subset-code-line.focus{background:rgba(244,185,66,.22);border-left:3px solid var(--gold);padding-left:36px;color:#fff}.subset-code-line.focus:before{color:var(--gold);font-weight:900}.subset-constraint-card{margin-top:9px;padding:10px 11px;border:1px solid #d7e9e6;border-radius:10px;background:#effbf9}.subset-constraint-card strong{display:block;color:#087b7b;font-size:9px;letter-spacing:.08em;text-transform:uppercase}.subset-constraint-card p{margin:4px 0 0;color:#527078;font-size:10px;line-height:1.45}.subset-constraint-card code,.subset-teaching-cue code{font:inherit;color:#155b62;font-weight:800}.subset-results{margin-top:10px}.subset-results h4{margin:0 0 6px;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.1em}.subset-result-list{display:flex;gap:5px;flex-wrap:wrap}.subset-result{padding:5px 7px;border:1px solid #cde4e0;border-radius:7px;background:#edfbfa;color:#087b7b;font:10px ui-monospace,SFMono-Regular,Consolas,monospace}.subset-result.new{background:var(--gold);border-color:var(--gold);color:var(--navy);font-weight:900}.subset-teaching-cue{margin:10px 0 0;padding:9px 11px;border-radius:10px;background:#f5f8fa;color:var(--muted);font-size:10px;line-height:1.45}.subset-teaching-cue strong{color:var(--navy)}
+@media(max-width:900px){.subset-layout{grid-template-columns:1fr}.subset-scene{height:390px}.subset-lesson-banner{display:block}.subset-lesson-rule{margin-top:10px}.subset-phase-rail{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:750px){.subset-studio-head{display:block}.subset-input{display:inline-block;margin-top:10px}.subset-layout{grid-template-columns:1fr}.subset-scene{min-width:620px}.subset-visual{overflow:auto}.subset-phase-rail{grid-template-columns:1fr}.subset-state-grid{grid-template-columns:1fr 1fr}.subset-state:last-child{grid-column:1/-1}.subset-progress{margin-left:0;width:100%}}
+</style>
+<style>.subset-action-output{display:flex;gap:8px;align-items:baseline;margin-top:8px;padding:8px 10px;border-radius:9px;background:#f3f8fa;color:#56727b;font-size:9px}.subset-action-output span{font-weight:900;text-transform:uppercase;letter-spacing:.08em}.subset-action-output strong{color:var(--navy);font:10px ui-monospace,SFMono-Regular,Consolas,monospace}.subset-controls .pause-action{border-color:#f0c96b;background:#fff8e7;color:#80621b}.subset-controls button:disabled{opacity:.45;cursor:not-allowed}</style>
+<style>
+/* Projection-friendly Real-World Applications view */
+.content.applications-screen .activity{padding:24px}
+.content.applications-screen .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.content.applications-screen .application-intro{padding:17px 19px}
+.content.applications-screen .application-intro strong{font-size:15px}
+.content.applications-screen .application-intro p{font-size:13px;line-height:1.6}
+.content.applications-screen .application-card{min-height:330px;padding:20px;border-radius:16px}
+.content.applications-screen .application-card .application-type{padding:6px 10px;font-size:10px}
+.content.applications-screen .application-card h3{margin:12px 0 9px;font-size:17px;line-height:1.25}
+.content.applications-screen .application-card h4{margin:12px 0 5px;font-size:11px}
+.content.applications-screen .application-card p{font-size:13px;line-height:1.6}
+.content.applications-screen .application-card .application-complexity{font-size:12px;line-height:1.5}
+.content.applications-screen .application-card .application-prompt{margin-top:12px;padding:10px;font-size:12px;line-height:1.5}
+.content.applications-screen .application-card .application-actions{padding-top:16px}
+.content.applications-screen .application-card button{padding:9px 11px;font-size:11px}
+.content.applications-screen .application-sources{font-size:10px!important}
+@media(max-width:850px){.content.applications-screen .cards{grid-template-columns:1fr}.content.applications-screen .application-card{min-height:0}}
+</style>
+<link rel="stylesheet" href="../lab-shell.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">T</div>
+      <div><strong>TREEVERSE</strong><small>CS 2400 • VR Learning Lab</small></div>
+    </div>
+
+    <div>
+      <div class="label">Lab screens</div>
+      <nav class="nav">
+        <button class="active" data-screen="overview"><i>◉</i><span>Traversal console</span></button>
+        <button data-screen="activities"><i>✦</i><span>Activity arena</span></button>
+        <button data-screen="subsets"><i>◇</i><span>Subsets</span></button>
+        <button data-screen="applications"><i>◎</i><span>Real-world applications</span></button>
+      </nav>
+    </div>
+
+    <div>
+      <div class="label">Experience</div>
+      <nav class="nav">
+        <button id="immersiveBtn"><i>◈</i><span>Immersive mode</span></button>
+        <button id="resetBtn"><i>↻</i><span>Reset simulation</span></button>
+      </nav>
+    </div>
+
+    <div class="progress">
+      <h4>Traversal mission</h4>
+      <p>Visit every node, identify the frontier structure, and explain the invariant.</p>
+      <div class="bar"><span id="progressBar"></span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb"><strong>Treeverse VR Lab</strong> / <span id="crumb">Traversal Console</span></div>
+      <div class="top-right">
+        <span class="badge">Figma reference • 1440 × 900</span>
+        <div class="mode">
+          <button class="active" data-mode="student">Student</button>
+          <button data-mode="instructor">Instructor</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="content">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Interactive tree traversal environment</div>
+          <h1 id="pageTitle">Explore the same tree four different ways.</h1>
+          <p id="pageSubtitle">Switch between binary and n-ary trees, predict the order, and animate the correct answer.</p>
+        </div>
+        <div class="hero-actions">
+          <button class="secondary" id="guideBtn">Teaching guide</button>
+          <button class="primary" id="vrBtn">Enter VR view ◇</button>
+        </div>
+      </div>
+
+      <section class="lab" id="lab">
+        <div class="lab-head">
+          <div>
+            <div class="lab-title">Tree Traversals • simulation console</div>
+            <div class="lab-sub">Preorder, inorder, postorder, and level-order on the lecture tree</div>
+          </div>
+          <div class="live"><i></i> LIVE SCENE</div>
+        </div>
+
+        <div class="scene">
+          <div class="caption" id="caption">Binary tree • depth-first navigation</div>
+          <div class="hud">
+            <span>Click: select node</span>
+            <span>Trigger: advance</span>
+            <span id="hudMode">Student mode</span>
+          </div>
+          <div class="tree" id="tree"></div>
+        </div>
+
+        <div class="controls">
+          <div class="type-tabs">
+            <button class="active" data-tree="binary">Binary tree</button>
+            <button data-tree="nary">N-ary tree</button>
+          </div>
+          <div class="traversal-tabs">
+            <button class="active" data-traversal="preorder">Preorder</button>
+            <button data-traversal="inorder">Inorder</button>
+            <button data-traversal="postorder">Postorder</button>
+            <button data-traversal="levelorder">Level-order</button>
+          </div>
+          <div class="control-row">
+            <button id="back">‹</button>
+            <button class="play" id="play">▶</button>
+            <button id="next">›</button>
+            <div class="timeline"><span id="timeline"></span></div>
+            <span id="counter" style="font-size:10px;color:#a9bfcb">0 / 11</span>
+          </div>
+          <div class="trail"><label>Visit trail</label><div id="trail"></div></div>
+        </div>
+      <div class="scenario-deck" id="scenarioDeck" aria-live="polite"></div>
+      </section>
+
+      <aside class="panel inspector">
+        <div class="inspector-head">
+          <h3 id="inspectorTitle">Preorder traversal</h3>
+          <p id="inspectorDescription">The highlighted node is the next node to visit.</p>
+        </div>
+        <div class="inspector-body">
+          <div class="info"><h4>Algorithm idea</h4><p id="concept"></p></div>
+          <div class="metrics">
+            <div class="metric"><small>Tree type</small><strong id="metricTree">Binary</strong></div>
+            <div class="metric"><small>Current node</small><strong id="metricNode">—</strong></div>
+            <div class="metric"><small>Frontier</small><strong id="metricFrontier">Stack</strong></div>
+            <div class="metric"><small>Complexity</small><strong>O(n)</strong></div>
+          </div>
+          <div class="info" style="margin-top:12px"><h4>Instructor cue</h4><p id="cue"></p></div>
+          <div class="info"><h4>Selected node</h4><p id="selected">Click any node to inspect its role.</p></div>
+        </div>
+      </aside>
+
+      <section class="subset-studio panel" id="subsetStudio">
+        <div class="subset-studio-head">
+          <div>
+            <div class="eyebrow">Backtracking code-along</div>
+            <h2>Subsets decision studio</h2>
+            <p>At every index, the recursive method explores two choices: include the number or exclude it.</p>
+          </div>
+          <div class="subset-input">Input: <strong>[1, 2, 3]</strong></div>
+        </div>
+        <div class="subset-phase-rail" id="subsetPhaseRail">
+          <button data-subset-phase="base"><b>01</b><span>Base case</span><small>When index reaches the end</small></button>
+          <button data-subset-phase="choices"><b>02</b><span>Choices</span><small>Include or exclude nums[index]</small></button>
+          <button data-subset-phase="constraint"><b>03</b><span>Constraint</span><small>Keep index and state valid</small></button>
+          <button data-subset-phase="backtrack"><b>04</b><span>Backtrack</span><small>Undo before the second branch</small></button>
+        </div>
+        <div class="subset-lesson-banner">
+          <div><span class="subset-phase-kicker" id="subsetPhaseKicker">CHOICE POINT</span><strong id="subsetStepTitle">Choose a branch</strong><p id="subsetStepBrief">The recursion is standing at one node in the decision tree.</p></div>
+          <div class="subset-lesson-rule"><span>Invariant</span><b id="subsetInvariant">current contains decisions for positions before index</b></div>
+        </div>
+        <div class="subset-layout">
+          <div class="subset-visual">
+            <div class="subset-section-label">Decision tree • follow the highlighted recursive state</div>
+            <div class="subset-scene" id="subsetScene">
+              <svg id="subsetEdges" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+              <div class="subset-nodes" id="subsetNodes"></div>
+            </div>
+            <div class="subset-legend"><span class="include">I = include</span><span class="exclude">E = exclude</span><span class="active">Gold = current event</span><span class="visited">Mint = explored</span></div>
+            <div class="subset-stack"><span>Decision path</span><strong id="subsetStack">root</strong></div>
+          </div>
+          <div class="subset-explain">
+            <div class="subset-section-label">Code-along narration</div>
+            <div class="subset-question" id="subsetQuestion"></div>
+            <div class="subset-action-output"><span>State transition</span><strong id="subsetActionOutput"></strong></div>
+            <div class="subset-state-grid">
+              <div class="subset-state"><small>Current subset</small><strong id="subsetCurrent">[]</strong></div>
+              <div class="subset-state"><small>Next index</small><strong id="subsetIndex">0</strong></div>
+              <div class="subset-state"><small>Event type</small><strong id="subsetEventType">Choice</strong></div>
+            </div>
+            <div class="subset-controls">
+              <button id="subsetPrev">‹ Previous</button>
+              <button class="primary-action" id="subsetPlay">▶ Play</button>
+              <button class="pause-action" id="subsetPause" disabled>⏸ Pause</button>
+              <button id="subsetNext">Next ›</button>
+              <button id="subsetReset">↺ Reset</button>
+              <span class="subset-progress" id="subsetProgress">Step 1 of 15</span>
+            </div>
+            <div class="subset-code-label">Java code • <span id="subsetCodePhase">choice block</span><em>gold lines execute now</em></div>
+            <pre class="subset-code" id="subsetCode"></pre>
+            <div class="subset-constraint-card"><strong>Constraint check</strong><p id="subsetConstraintText">The recursive state must keep <code>0 ≤ index ≤ nums.length</code>; current contains only decisions already made.</p></div>
+            <div class="subset-results"><h4>Result list built so far</h4><div class="subset-result-list" id="subsetResults"></div></div>
+            <p class="subset-teaching-cue"><strong>Teaching cue:</strong> Ask: “What must be restored before we take the exclude edge?” Students should say that <code>current</code> must return to the state it had on entry.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel activity">
+        <div class="activity-head">
+          <div>
+            <h2 id="activityTitle">In-class activity arena</h2>
+            <p id="activitySubtitle">Slide-aligned activities with animated answer reveals.</p>
+          </div>
+          <div class="stations">
+            <button class="active" data-station="traversal">Traversal</button>
+            <button data-station="terminology">Terminology</button>
+            <button data-station="counts">Counts</button>
+            <button data-station="reconstruct">Reconstruct</button>
+            <button data-station="array">Array</button>
+            <button data-station="node">Node</button>
+          </div>
+        </div>
+        <div class="cards" id="cards"></div>
+        <div class="answer-panel" id="answerPanel"></div>
+      </section>
+
+      <div class="screen-map">
+        <div><strong>Build sequence</strong><span>Observe → Predict → Animate → Explain → Implement</span></div>
+        <button id="copySequence">Copy sequence</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <button class="close" id="closeModal">×</button>
+    <h2 id="modalTitle">Teaching guide</h2>
+    <p id="modalText"></p>
+    <pre id="modalCode"></pre>
+  </div>
+</div>
+
+<script>
+const orders={
+  binary:{
+    preorder:["p","q","s","v","w","t","r","u"],
+    inorder:["v","s","w","q","t","p","r","u"],
+    postorder:["v","w","s","t","q","u","r","p"],
+    levelorder:["p","q","r","s","t","u","v","w"]
+  },
+  nary:{
+    preorder:["A","B","F","L","M","N","G","C","H","D","I","J","O","P","K","E"],
+    inorder:[],
+    postorder:["L","M","N","F","G","B","H","C","I","O","P","J","K","D","E","A"],
+    levelorder:["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P"]
+  }
+};
+const traversalInfo={
+  preorder:["Preorder traversal","Process the root, then the left subtree, then the right subtree.","Stack","Ask: “What is visited before either child?”"],
+  inorder:["Inorder traversal","Process the left subtree, then the root, then the right subtree. This is naturally defined for binary trees.","Stack","Ask: “Why does this produce sorted output in a BST?”"],
+  postorder:["Postorder traversal","Process both child subtrees before processing the root.","Stack","Ask: “When must the parent wait for its children?”"],
+  levelorder:["Level-order traversal","Process one level at a time from left to right using a FIFO queue.","Queue","Ask: “What nodes are waiting in the frontier?”"]
+};
+const stations={
+  traversal:{
+    title:"Traversal activity: find all four orders",
+    cards:[
+      ["Binary-tree challenge","Predict the four orders for the p–q–r–s–t–u–v–w tree shown in Tree Traversals.","Preorder: p, q, s, v, w, t, r, u\nInorder: v, s, w, q, t, p, r, u\nPostorder: v, w, s, t, q, u, r, p\nLevel-order: p, q, r, s, t, u, v, w"],
+      ["N-ary-tree challenge","Find preorder, postorder, and level-order for the ordered general tree. Ask students what happens to inorder.","Preorder: A, B, F, L, M, N, G, C, H, D, I, J, O, P, K, E\nPostorder: L, M, N, F, G, B, H, C, I, O, P, J, K, D, E, A\nLevel-order: A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P\nInorder is not defined without a special convention."],
+      ["Implementation bridge","Move only the visit line to transform preorder into inorder and postorder.","Preorder: visit → left → right\nInorder: left → visit → right\nPostorder: left → right → visit"]
+    ]
+  },
+  terminology:{
+    title:"Tree terminology activity",
+    cards:[
+      ["Height and depth","For the lecture exercise, identify the height of the tree, height of n, height of p, depth of n, and depth of p.","Height of tree: 4\nHeight of n: 1\nHeight of p: 2\nDepth of n: 3\nDepth of p: 3"],
+      ["Completeness","Is the shown tree complete? Look at the last level from left to right.","No. A lower-level position is empty before a later position is occupied."],
+      ["Subtree boundary","Select a node and describe the subtree rooted there.","A subtree contains the selected node and all of its descendants."]
+    ]
+  },
+  counts:{
+    title:"Full and complete tree counting",
+    cards:[
+      ["Full tree, height 4","How many nodes and leaves are in a full binary tree of height 4?","Nodes = 2⁴ − 1 = 15\nLeaves = 2³ = 8"],
+      ["Full tree, 10 nodes","Can a full binary tree contain exactly 10 nodes?","No. A full tree has n = 2L − 1, so n must be odd.\nIf complete was intended: height 4, non-leaf nodes 5, leaves 5."],
+      ["Complete tree, n = 10","Find height, non-leaf nodes, and leaves.","Height = floor(log₂ 10) + 1 = 4\nNon-leaf nodes = floor(10/2) = 5\nLeaves = ceil(10/2) = 5"]
+    ]
+  },
+  reconstruct:{
+    title:"Reconstruct a binary tree",
+    cards:[
+      ["Given preorder","Preorder: A, B, D, H, I, E, C, F, G, J, K. What is the root?","The first preorder value is the root: A."],
+      ["Use inorder","Inorder: H, D, I, B, E, A, F, C, J, G, K. What does A split?","Left subtree: H, D, I, B, E\nRight subtree: F, C, J, G, K"],
+      ["Recursive insight","Repeat the same split rule inside each subtree.","Preorder identifies the next root. Inorder separates left and right descendants."]
+    ]
+  },
+  array:{
+    title:"Array representation station",
+    cards:[
+      ["Index formulas","Assuming the root is stored at index 1, where do the children of node i go?","Left child: 2i\nRight child: 2i + 1"],
+      ["Parent formula","If a non-root node is at index i, where is its parent?","Parent index: floor(i / 2)"],
+      ["Lecture mapping","Map the sparse tree values into the array representation.","A:1, B:2, C:3, D:6, E:7, F:12, G:14, H:15\nThe gaps represent wasted space."]
+    ]
+  },
+  node:{
+    title:"Node representation station",
+    cards:[
+      ["BinaryNode fields","What references must each binary node store?","data, leftChild, and rightChild."],
+      ["Accessors","Complete getRightChild, setRightChild, and hasRightChild.","getRightChild returns rightChild.\nsetRightChild assigns the new reference.\nhasRightChild returns rightChild != null."],
+      ["Copy a subtree","What does copy() return?","A new root representing a copied subtree. Recursion performs a preorder-style construction."]
+    ]
+  }
+};
+
+const screenActivities={
+  overview:{
+    title:"Traversal console practice",
+    subtitle:"Use the same tree to compare all four traversal rules.",
+    cards:[
+      ["Prediction checkpoint","Predict the preorder output before pressing play for the Tree Traversals example.","p, q, s, v, w, t, r, u","preorder"],
+      ["Compare the visit line","Switch between preorder, inorder, and postorder. What changed?","Preorder: visit → left → right\nInorder: left → visit → right\nPostorder: left → right → visit","inorder"],
+      ["Queue checkpoint","Select level-order. What is waiting after visiting p?","The queue stores q and r, the next nodes waiting at the frontier.","levelorder"]
+    ]
+  },
+  terminology:{
+    title:"Terminology lab activity",
+    subtitle:"Click nodes, identify their relationships, and verify the lecture definitions.",
+    cards:[
+      ["Node investigation","Click H. Identify its level, height, depth, and whether it is a leaf.","H is a leaf. Its height is 1 and its depth is 4 under the slide convention.","preorder"],
+      ["Subtree boundary","Click B. Which nodes belong to the subtree rooted at B?","B, D, H, I, and E. A subtree contains the selected node and all descendants below it.","preorder"],
+      ["Completeness check","Use the lowest level of the binary tree. Is the displayed tree complete?","Yes. Its last level is filled from left to right without a gap before a later node.","levelorder"]
+    ]
+  },
+  balance:{
+    title:"Balance-check activity",
+    subtitle:"Use postorder-style reasoning to compute child heights before checking a parent.",
+    cards:[
+      ["Bottom-up check","Run postorder and record the height returned by H, D, B, and A.","H returns 1. D combines child heights 1 and 1 and returns 2. The reasoning continues upward.","postorder"],
+      ["Find the failure","Imagine one branch becomes a chain. Where does the height difference first exceed 1?","The first node whose child heights differ by more than 1 returns the -1 sentinel.","postorder"],
+      ["Complexity checkpoint","Why does the balance helper run in O(n) time?","Each node is inspected once. The call stack uses O(h) extra space.","preorder"]
+    ]
+  },
+  representation:{
+    title:"Representation activity",
+    subtitle:"Learn how the same tree is encoded as array positions and linked references.",
+    cards:[
+      ["Array mapping","Predict array indices for A, B, C, D, and E using root-at-index-1.","A: 1, B: 2, C: 3, D: 6, E: 7.","levelorder"],
+      ["Formula practice","If a node is at index i, where are its children and parent?","Left child = 2i. Right child = 2i + 1. Parent = floor(i / 2).","levelorder"],
+      ["Node reference","What information must BinaryNode store?","data, leftChild, and rightChild references.","preorder"]
+    ]
+  },
+  activities:{
+    title:"In-class activity arena",
+    subtitle:"Work through the lecture questions, then animate the correct answer.",
+    cards:[
+      ["Page 41 • traversal exercise","Find preorder, inorder, postorder, and level-order for the binary tree in the lecture.","Pre: A, B, D, H, I, E, C, F, G, J, K\nIn: H, D, I, B, E, A, F, C, J, G, K\nPost: H, I, D, E, B, F, J, K, G, C, A\nLevel: A, B, C, D, E, F, G, H, I, J, K","page41"],
+      ["Page 43 • reconstruction exercise","Build a binary tree from the given preorder and inorder traversals.","Preorder identifies the next root. Inorder splits the remaining nodes into the left and right subtrees. Repeat recursively.","page43"],
+      ["Page 44 • ordered general tree","Find preorder, postorder, and level-order. Discuss why inorder is not defined by default.","Pre: A, B, F, L, M, N, G, C, H, D, I, J, O, P, K, E\nPost: L, M, N, F, G, B, H, C, I, O, P, J, K, D, E, A\nLevel: A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P","page44"]
+    ]
+  },
+  code:{
+    title:"Code-along activity",
+    subtitle:"Use the animation to decide where each Java statement belongs.",
+    cards:[
+      ["Preorder TODO","Complete the recursive pattern for preorder traversal.","If node is not null: visit node, recurse left, recurse right.","preorder"],
+      ["Inorder TODO","Move only the visit statement to create inorder traversal.","Recurse left, visit node, recurse right.","inorder"],
+      ["Level-order TODO","Identify the data structure and operations for level-order traversal.","Use a FIFO Queue: offer the root, poll a node, visit it, then offer children.","levelorder"]
+    ]
+  },
+  applications:{
+    title:"Real-world applications of trees",
+    subtitle:"Connect each tree type to a system students already use.",
+    cards:[]
+  }
+};
+
+const applicationData=[
+  {title:"File systems and directories",type:"N-ary tree",tree:"nary",traversal:"preorder",problem:"An operating system must organize millions of nested folders and files without treating every path as one flat list.",solves:"The root represents / or C:\\; directories are internal nodes and files are leaves. Child links model paths, while traversal supports navigation, search, and subtree deletion.",complexity:"Pattern: work is proportional to the visited path or subtree, not the entire disk.",prompt:"If a user deletes a folder, which subtree disappears?",sources:["https://www.geeksforgeeks.org/dsa/applications-of-tree-data-structure/"]},
+  {title:"Database indexing",type:"B-tree / B+ tree",tree:"binary",traversal:"levelorder",problem:"Searching millions of records with a flat scan causes too many slow disk or SSD accesses.",solves:"B-trees use many children per node to keep the height small. B+ tree leaves are linked, making range queries such as dates between A and B efficient.",complexity:"Search, insert, delete: O(log n); the design minimizes block I/O.",prompt:"Why is a short, wide tree better for storage systems than a tall binary tree?",sources:["https://www.geeksforgeeks.org/dsa/applications-of-tree-data-structure/"]},
+  {title:"Autocomplete and spell checking",type:"Trie / prefix tree",tree:"nary",traversal:"preorder",problem:"A keyboard or search engine must match a partial prefix against a large dictionary in milliseconds.",solves:"Characters form paths. Once the prefix app is reached, the subtree contains words such as apple and application.",complexity:"Prefix lookup: O(L), where L is the typed prefix length.",prompt:"What information should a terminal trie node store to mark a complete word?",sources:["https://www.geeksforgeeks.org/dsa/applications-of-tree-data-structure/"]},
+  {title:"Compilers and code parsers",type:"Abstract syntax tree",tree:"binary",traversal:"postorder",problem:"A compiler must preserve nesting, operator precedence, and code-block structure rather than read source as plain text.",solves:"Tokens become hierarchical AST nodes. Recursive traversals evaluate expressions, check syntax, optimize code, and translate it into another representation.",complexity:"Traversal: O(n) in the number of AST nodes; recursive depth follows nesting depth.",prompt:"For (2 + 3) * 4, which operator should become the root of the expression tree?",sources:["https://www.geeksforgeeks.org/dsa/applications-of-tree-data-structure/"]},
+  {title:"Web page layout and styling",type:"DOM tree",tree:"nary",traversal:"levelorder",problem:"A browser must render and update nested HTML when JavaScript changes one element or style rule.",solves:"The DOM represents tags as parent-child nodes. Rendering, event propagation, and style inheritance move through those branches.",complexity:"A full render or traversal is O(n); targeted updates can inspect only an affected subtree.",prompt:"If a section element is hidden, which descendants are affected automatically?",sources:["https://www.geeksforgeeks.org/dsa/applications-of-tree-data-structure/"]},
+  {title:"AI classification and decisions",type:"Decision tree",tree:"binary",traversal:"preorder",problem:"A model must evaluate a sequence of conditions before reaching a classification such as approve, reject, or diagnose.",solves:"Each internal node asks a question about a feature. A branch records the answer, and a leaf stores the final prediction.",complexity:"Prediction: O(h), where h is the decision path height.",prompt:"What does an internal node represent, and what does a leaf represent?",sources:["https://www.geeksforgeeks.org/dsa/applications-of-tree-data-structure/"]},
+  {title:"Task scheduling and event management",type:"Heap / priority queue",tree:"binary",traversal:"levelorder",problem:"An operating system or emergency dispatcher must repeatedly select the most urgent item from a changing pool.",solves:"A complete binary heap keeps the highest or lowest priority at the root while preserving efficient updates.",complexity:"Peek: O(1); insert and extract: O(log n).",prompt:"Why does the next task live at the root even though the rest of the heap is only partially ordered?",sources:["https://www.geeksforgeeks.org/dsa/applications-of-tree-data-structure/"]},
+  {title:"IP routing and network tables",type:"Radix tree / trie",tree:"nary",traversal:"preorder",problem:"Routers must forward packets using the longest matching prefix without scanning every route.",solves:"Bit strings or address prefixes form paths. The deepest matching node supplies the most specific route.",complexity:"Lookup depends on address width or prefix length rather than the number of stored routes.",prompt:"Why should a more specific prefix win over a shorter matching prefix?",sources:["https://www.geeksforgeeks.org/dsa/applications-of-tree-data-structure/"]},
+  {title:"Dynamic range calculations",type:"Segment tree / Fenwick tree",tree:"binary",traversal:"postorder",problem:"Dashboards and simulations need point updates plus sums, minima, or maxima over changing ranges.",solves:"The tree stores aggregate summaries for intervals, so a query combines only the relevant segments instead of scanning every element.",complexity:"Point update and range query: O(log n) for the standard structures.",prompt:"Which stored interval summaries would you combine to answer a range query?",sources:["https://www.geeksforgeeks.org/dsa/applications-of-tree-data-structure/"]}
+];
+
+const subsetInput=[1,2,3];
+const subsetJavaCode=`class Solution {
+    List<List<Integer>> list = new ArrayList<>();
+    int[] nums;
+
+    public List<List<Integer>> subsets(int[] nums) {
+        this.nums = nums;
+        List<Integer> current = new ArrayList<>();
+        backtrack(0, current);
+        return list;
+    }
+
+    public void backtrack(int index, List<Integer> current) {
+        // CONSTRAINT / INVARIANT: 0 <= index <= nums.length
+        // current contains decisions for positions before index.
+        if (index == nums.length) {         // BASE CASE
+            list.add(new ArrayList<>(current));
+            return;
+        }
+
+        current.add(nums[index]);            // CHOICE 1: include
+        backtrack(index + 1, current);
+        current.remove(current.size() - 1); // BACKTRACK: undo
+        backtrack(index + 1, current);      // CHOICE 2: exclude
+    }
+}`;
+let subsetStep=0,subsetTimer=null;
+function buildSubsetDecisionTree(){
+  const nodes=[];let serial=0;
+  function visit(index,current,parent=null,branch=null,choice=null){
+    const node={id:`subset-${serial++}`,index,current:[...current],parent,branch,choice,depth:index,children:[],leaf:index===subsetInput.length};
+    nodes.push(node);
+    if(!node.leaf){
+      const value=subsetInput[index];
+      node.children=[
+        visit(index+1,current.concat(value),node.id,"include",value),
+        visit(index+1,current,node.id,"exclude",value)
+      ];
+    }
+    return node;
+  }
+  const root=visit(0,[]);
+  const leafCount=2**subsetInput.length;let nextLeaf=0;
+  function place(node){
+    if(node.leaf){node.x=((nextLeaf+.5)/leafCount)*100;nextLeaf++;}
+    else{node.children.forEach(place);node.x=node.children.reduce((sum,child)=>sum+child.x,0)/node.children.length;}
+    node.y=10+node.depth*28;
+  }
+  place(root);
+  return {root,nodes};
+}
+const subsetDecisionTree=buildSubsetDecisionTree();
+const subsetPhaseInfo={
+  base:{label:"BASE CASE",title:"Stop when every number has a decision",brief:"At index == nums.length, the path represents one complete subset. Record a copy, then return.",code:"base case",event:"Base case"},
+  choices:{label:"CHOICES",title:"Branch on the next number",brief:"Every internal node creates two edges: include nums[index], then exclude nums[index].",code:"choice block",event:"Choice"},
+  constraint:{label:"CONSTRAINT",title:"Protect the recursive state",brief:"The index advances exactly once per decision, and current contains only values chosen on the path so far.",code:"constraint / invariant",event:"Constraint"},
+  backtrack:{label:"BACKTRACK",title:"Undo before exploring the sibling",brief:"After the include branch returns, remove its last value so the exclude branch starts from the original state.",code:"undo / backtrack",event:"Backtrack"}
+};
+function buildSubsetTimeline(){
+  const events=[];const entered=new Set();
+  const push=event=>events.push({...event,visited:[...entered]});
+  function walk(node,path=[]){
+    const nextPath=path.concat(node.id);entered.add(node.id);
+    if(node.leaf){push({kind:"base",phase:"base",nodeId:node.id,path:nextPath,state:[...node.current],index:node.index});return;}
+    const include=node.children[0],exclude=node.children[1];
+    push({kind:"constraint",phase:"constraint",nodeId:node.id,path:nextPath,state:[...node.current],index:node.index});
+    push({kind:"include",phase:"choices",nodeId:node.id,childId:include.id,path:nextPath.concat(include.id),state:[...include.current],index:include.index,choice:subsetInput[node.index]});
+    walk(include,nextPath);
+    push({kind:"backtrack",phase:"backtrack",nodeId:node.id,childId:include.id,path:nextPath,state:[...node.current],index:node.index,choice:subsetInput[node.index]});
+    push({kind:"exclude",phase:"choices",nodeId:node.id,childId:exclude.id,path:nextPath.concat(exclude.id),state:[...exclude.current],index:exclude.index,choice:subsetInput[node.index]});
+    walk(exclude,nextPath);
+  }
+  walk(subsetDecisionTree.root);return events;
+}
+const subsetTimeline=buildSubsetTimeline();
+function subsetStepText(event){
+  const value=event.choice===undefined?"the current value":event.choice;
+  if(event.kind==="base")return `BASE CASE • index == nums.length. The path ${formatSubset(event.state)} is complete, so add a copy to list and stop this call.`;
+  if(event.kind==="constraint")return `CONSTRAINT • Before branching, verify the recursive contract: index is in range and current contains only earlier decisions. Here index = ${event.index}.`;
+  if(event.kind==="include")return `CHOICE 1 • Include ${value}. Add nums[index] to current, then recurse to the child state ${formatSubset(event.state)}.`;
+  if(event.kind==="backtrack")return `BACKTRACK • The include branch returned. Remove ${value}; current must be restored to ${formatSubset(event.state)} before taking the sibling edge.`;
+  return `CHOICE 2 • Exclude ${value}. The recursion now advances without adding it, so the child state is ${formatSubset(event.state)}.`;
+}
+function subsetStepLines(event){
+  if(event.kind==="base")return [15,16,17];
+  if(event.kind==="constraint")return [13,14];
+  if(event.kind==="include")return [20,21];
+  if(event.kind==="backtrack")return [22];
+  return [23];
+}
+function subsetStepOutput(event){
+  if(event.kind==="base")return `Output appended: ${formatSubset(event.state)}`;
+  if(event.kind==="constraint")return `Guard holds: 0 ≤ ${event.index} ≤ ${subsetInput.length}`;
+  if(event.kind==="include")return `Taking I edge • current becomes ${formatSubset(event.state)}`;
+  if(event.kind==="backtrack")return `Undo complete • current restored to ${formatSubset(event.state)}`;
+  return `Taking E edge • current stays ${formatSubset(event.state)}`;
+}
+function formatSubset(values){return `[${values.join(", ")}]`;}
+function renderSubsetCode(lines){
+  return subsetJavaCode.split("\n").map((line,index)=>`<span class="subset-code-line ${lines.includes(index+1)?"focus":""}" data-number="${index+1}">${escapeHtml(line)||" "}</span>`).join("");
+}
+function pauseSubsetAnimation(){
+  if(subsetTimer){clearInterval(subsetTimer);subsetTimer=null;}
+  if($("subsetPlay"))$("subsetPlay").textContent="▶ Play";
+  if($("subsetPause"))$("subsetPause").disabled=true;
+}
+function renderSubsetStudio(){
+  const studio=$("subsetStudio");if(!studio)return;
+  if(studio.dataset.bound!=="true"){
+    $("subsetPrev").onclick=()=>{pauseSubsetAnimation();subsetStep=Math.max(0,subsetStep-1);updateSubsetStudio()};
+    $("subsetNext").onclick=()=>{pauseSubsetAnimation();subsetStep=Math.min(subsetTimeline.length-1,subsetStep+1);updateSubsetStudio()};
+    $("subsetReset").onclick=()=>{pauseSubsetAnimation();subsetStep=0;updateSubsetStudio()};
+    document.querySelectorAll("[data-subset-phase]").forEach(button=>button.onclick=()=>{pauseSubsetAnimation();const first=subsetTimeline.findIndex(event=>event.phase===button.dataset.subsetPhase);if(first>=0)subsetStep=first;updateSubsetStudio()});
+    $("subsetPlay").onclick=()=>{
+      if(subsetTimer)return;
+      if(subsetStep>=subsetTimeline.length-1)subsetStep=0;
+      subsetTimer=setInterval(()=>{
+        if(subsetStep>=subsetTimeline.length-1){pauseSubsetAnimation();$("subsetPlay").textContent="↻ Replay";return}
+        subsetStep++;updateSubsetStudio();
+      },1150);
+      $("subsetPause").disabled=false;
+      $("subsetPlay").textContent="▶ Playing";
+      updateSubsetStudio();
+    };
+    $("subsetPause").onclick=()=>{pauseSubsetAnimation();updateSubsetStudio()};
+    studio.dataset.bound="true";
+  }
+  updateSubsetStudio();
+}
+function updateSubsetStudio(){
+  const current=subsetTimeline[subsetStep],byId=Object.fromEntries(subsetDecisionTree.nodes.map(node=>[node.id,node])),visited=new Set(current.visited||[]),path=new Set(current.path||[]);
+  $("subsetEdges").innerHTML=subsetDecisionTree.nodes.filter(node=>node.parent).map(node=>{
+    const parent=byId[node.parent],seen=visited.has(node.id),active=current.childId===node.id;
+    const midX=(parent.x+node.x)/2,midY=(parent.y+node.y)/2-1.3;
+    return `<line class="subset-edge ${node.branch} ${seen?"visited":""} ${active?"active":""}" x1="${parent.x}" y1="${parent.y}" x2="${node.x}" y2="${node.y}"></line><text class="subset-edge-label ${node.branch}" x="${midX}" y="${midY}" text-anchor="middle">${node.branch==="include"?"I":"E"}</text>`;
+  }).join("");
+  $("subsetNodes").innerHTML=subsetDecisionTree.nodes.map(node=>{
+    const focus=node.id===current.nodeId,target=node.id===current.childId;
+    return `<div class="subset-node ${visited.has(node.id)?"visited":""} ${path.has(node.id)?"path":""} ${focus?"active":""} ${target?"target":""} ${node.leaf?"leaf":""}" data-subset-node="${subsetDecisionTree.nodes.indexOf(node)}" style="left:${node.x}%;top:${node.y}%"><strong>${escapeHtml(formatSubset(node.current))}</strong><small>i=${node.index}${node.leaf?" • done":""}</small></div>`;
+  }).join("");
+  document.querySelectorAll("[data-subset-node]").forEach(node=>node.onclick=()=>{clearInterval(subsetTimer);subsetTimer=null;const targetId=subsetDecisionTree.nodes[Number(node.dataset.subsetNode)].id;const target=subsetTimeline.findIndex(event=>event.nodeId===targetId||event.childId===targetId);if(target>=0)subsetStep=target;updateSubsetStudio()});
+  const phase=subsetPhaseInfo[current.phase];
+  $("subsetQuestion").textContent=subsetStepText(current);
+  $("subsetCurrent").textContent=formatSubset(current.state);
+  $("subsetIndex").textContent=current.index;
+  $("subsetEventType").textContent=phase.event;
+  $("subsetActionOutput").textContent=subsetStepOutput(current);
+  $("subsetProgress").textContent=`Step ${subsetStep+1} of ${subsetTimeline.length}`;
+  $("subsetCode").innerHTML=renderSubsetCode(subsetStepLines(current));
+  $("subsetPhaseKicker").textContent=phase.label;
+  $("subsetStepTitle").textContent=phase.title;
+  $("subsetStepBrief").textContent=phase.brief;
+  $("subsetCodePhase").textContent=phase.code;
+  $("subsetInvariant").textContent=current.kind==="backtrack"?"restore current before taking the sibling edge":"current contains decisions for positions before index";
+  $("subsetConstraintText").textContent=current.kind==="base"?"The guard is satisfied: index equals nums.length, so no value remains to decide.":current.kind==="backtrack"?"The undo restores the invariant: current is exactly the state that entered this call.":`Keep 0 ≤ index ≤ ${subsetInput.length}; current contains only values chosen before index ${current.index}.`;
+  $("subsetStack").textContent=(current.path||[]).map(id=>formatSubset(byId[id].current)).join(" → ");
+  const completed=subsetTimeline.slice(0,subsetStep+1).filter(event=>event.kind==="base");
+  $("subsetResults").innerHTML=completed.length?completed.map(event=>`<span class="subset-result ${event===current?"new":""}">${escapeHtml(formatSubset(event.state))}</span>`).join(""):`<span class="subset-result">none yet</span>`;
+  document.querySelectorAll("[data-subset-phase]").forEach(button=>button.classList.toggle("active",button.dataset.subsetPhase===current.phase));
+  if($("subsetPause"))$("subsetPause").disabled=!subsetTimer;
+  if($("subsetPlay")&&!subsetTimer&&subsetStep<subsetTimeline.length-1)$("subsetPlay").textContent="▶ Play";
+}
+
+let activeScreen="overview";
+let tree="binary",traversal="preorder",step=0,playing=false,timer=null,instructor=false,station="traversal";
+let activeScenarioKey="untitledA";
+let scenarioCustomTree=null;
+const $=id=>document.getElementById(id);
+
+let scenarioTimer=null;
+let scenarioStep=0;
+let scenarioTraversal="preorder";
+let scenarioAnswerVisible=false;
+let reconstructionChallenge=0;
+
+const reconstructionChallenges=[
+  {label:"Set 1 · Preorder + inorder",mode:"preorder",preorder:["A","B","D","E","C","F","G","H"],inorder:["E","D","B","A","G","F","H","C"],prompt:"Use the first unused preorder value as the root, then split inorder around it."},
+  {label:"Set 2 · Postorder + inorder",mode:"postorder",postorder:["B","D","F","G","E","C","A"],inorder:["B","A","D","C","F","E","G"],prompt:"Use the last unused postorder value as the root, then recurse right before left."}
+];
+
+const scenarioData={
+  page41:{
+    title:"",
+    prompt:"Using the binary tree from slide 41, write all four traversal orders. Predict first, then use the chamber to justify one visit at a time.",
+    given:"A is the root; B/C are its children; D/E are under B; F/G are under C; H/I are under D; J/K are under F; G is a leaf.",
+    tree:"binary",
+    traversals:["preorder","inorder","postorder","levelorder"],
+    code:{
+      preorder:`private void preorderTraverse(BinaryNode<T> node) {
+    if (node != null) {
+        System.out.println(node.getData());
+        preorderTraverse(node.getLeftChild());
+        preorderTraverse(node.getRightChild());
+    }
+}`,
+      inorder:`private void inorderTraverse(BinaryNode<T> node) {
+    if (node != null) {
+        inorderTraverse(node.getLeftChild());
+        System.out.println(node.getData());
+        inorderTraverse(node.getRightChild());
+    }
+}`,
+      postorder:`private void postorderTraverse(BinaryNode<T> node) {
+    if (node != null) {
+        postorderTraverse(node.getLeftChild());
+        postorderTraverse(node.getRightChild());
+        System.out.println(node.getData());
+    }
+}`,
+      levelorder:`Queue<BinaryNode<T>> queue = new LinkedList<>();
+queue.add(root);
+while (!queue.isEmpty()) {
+    BinaryNode<T> current = queue.remove();
+    System.out.println(current.getData());
+    if (current.hasLeftChild()) queue.add(current.getLeftChild());
+    if (current.hasRightChild()) queue.add(current.getRightChild());
+}`
+    }
+  },
+  page43:{
+    title:"",
+    prompt:"Choose one of three new preorder/inorder challenge sets. The tree is intentionally hidden: identify each root, split the inorder interval, and reconstruct the links.",
+    given:"Choose Set 1, Set 2, or Set 3 in the chamber. Each set uses a different tree shape.",
+    tree:"binary",
+    traversals:["preorder"],
+    code:{
+      preorder:`BinaryNode<T> build(preorder, inorder) {
+    if (preorder is empty) return null;
+
+    root = preorder.first();
+    split inorder around root;
+    root.left = build(left preorder, left inorder);
+    root.right = build(right preorder, right inorder);
+    return root;
+}`
+    }
+  },
+  page44:{
+    title:"",
+    prompt:"For the ordered general tree on slide 44, trace preorder, postorder, and level-order. Then defend why a default inorder sequence is not available.",
+    given:"Children in order: A→B,C,D,E; B→F,G; C→H; D→I,J; E→K; F→L,M,N; J→O,P.",
+    tree:"nary",
+    traversals:["preorder","postorder","levelorder"],
+    code:{
+      preorder:`void preorder(Node node) {
+    if (node == null) return;
+    visit(node);
+    for (Node child : node.children)
+        preorder(child);
+}`,
+      postorder:`void postorder(Node node) {
+    if (node == null) return;
+    for (Node child : node.children)
+        postorder(child);
+    visit(node);
+}`,
+      levelorder:`Queue<Node> queue = new ArrayDeque<>();
+queue.offer(root);
+while (!queue.isEmpty()) {
+    Node current = queue.poll();
+    visit(current);
+    for (Node child : current.children)
+        queue.offer(child);
+}`
+    }
+  }
+};
+
+const activityTraversalCode=scenarioData.page41.code;
+const makeTraversalScenario=(title,cardLabel,prompt,given,orders,customTree)=>({title,cardLabel,prompt,given,tree:"binary",traversals:["preorder","inorder","postorder","levelorder"],orders,customTree,code:activityTraversalCode});
+const untitledTreeA=makeTraversalScenario("","Four traversals","Find preorder, inorder, postorder, and level-order for the first binary tree in Untitled 34. Predict each sequence before revealing it.","Root A; B/C are children; D/E are under B; F/G are under C; H/I are under D; J/K are under F; G is a leaf.",{preorder:["A","B","D","H","I","E","C","F","J","K","G"],inorder:["H","D","I","B","E","A","J","F","K","C","G"],postorder:["H","I","D","E","B","J","K","F","G","C","A"],levelorder:["A","B","C","D","E","F","G","H","I","J","K"]},{nodes:[["A","50","11","root"],["B","28","30","left subtree"],["C","72","30","right subtree"],["D","18","54","left subtree"],["E","38","54","leaf"],["F","62","54","left subtree"],["G","82","54","leaf"],["H","12","82","leaf"],["I","24","82","leaf"],["J","54","82","leaf"],["K","70","82","leaf"]],edges:[["A","B"],["A","C"],["B","D"],["B","E"],["C","F"],["C","G"],["D","H"],["D","I"],["F","J"],["F","K"]]});
+const untitledTreeB=makeTraversalScenario("","Uneven tree","Find all four traversals for the second binary tree. Pay attention to the single-child branch from G to L and the two children of F.","Root A; B/C are children; D/E are under B; F/G are under C; H/I are under D; J/K are under F; G has left child L.",{preorder:["A","B","D","H","I","E","C","F","J","K","G","L"],inorder:["H","D","I","B","E","A","J","F","K","C","L","G"],postorder:["H","I","D","E","B","J","K","F","L","G","C","A"],levelorder:["A","B","C","D","E","F","G","H","I","J","K","L"]},{nodes:[["A","50","10","root"],["B","28","30","left subtree"],["C","72","30","right subtree"],["D","18","54","left subtree"],["E","38","54","leaf"],["F","62","54","left subtree"],["G","82","54","right subtree"],["H","12","82","leaf"],["I","24","82","leaf"],["J","54","82","leaf"],["K","70","82","leaf"],["L","74","82","leaf"]],edges:[["A","B"],["A","C"],["B","D"],["B","E"],["C","F"],["C","G"],["D","H"],["D","I"],["F","J"],["F","K"],["G","L"]]});
+const figureTreeA=makeTraversalScenario("Figure 23–23(a)","Figure 23–23(a) · Numeric tree","Compute the four traversal orders for the numeric binary tree. Compare level-order with the breadth-first frontier.","6 is root; 4/8 are children; 2/5 are under 4; 7/10 are under 8; 1/3 are under 2; 9 is under 7; 11 is under 10.",{preorder:["6","4","2","1","3","5","8","7","9","10","11"],inorder:["1","2","3","4","5","6","7","9","8","10","11"],postorder:["1","3","2","5","4","9","7","11","10","8","6"],levelorder:["6","4","8","2","5","7","10","1","3","9","11"]},{nodes:[["6","50","10","root"],["4","30","30","left subtree"],["8","70","30","right subtree"],["2","18","54","left subtree"],["5","42","54","leaf"],["7","58","54","left subtree"],["10","82","54","right subtree"],["1","12","80","leaf"],["3","24","80","leaf"],["9","58","80","leaf"],["11","82","80","leaf"]],edges:[["6","4"],["6","8"],["4","2"],["4","5"],["8","7"],["8","10"],["2","1"],["2","3"],["7","9"],["10","11"]]});
+const figureTreeB=makeTraversalScenario("Figure 23–23(b)","Figure 23–23(b) · Numeric tree","Compute the four traversal orders for the second numeric tree. Notice how its shape changes every depth-first order.","11 is root; 8/10 are children; 3/5 are under 8; 9/7 are under 10; 2/1 are under 3; 4/6 are under 5.",{preorder:["11","8","3","2","1","5","4","6","10","9","7"],inorder:["2","3","1","8","4","5","6","11","9","10","7"],postorder:["2","1","3","4","6","5","8","9","7","10","11"],levelorder:["11","8","10","3","5","9","7","2","1","4","6"]},{nodes:[["11","50","10","root"],["8","30","30","left subtree"],["10","70","30","right subtree"],["3","18","54","left subtree"],["5","42","54","right subtree"],["9","58","54","leaf"],["7","82","54","leaf"],["2","12","80","leaf"],["1","24","80","leaf"],["4","36","80","leaf"],["6","48","80","leaf"]],edges:[["11","8"],["11","10"],["8","3"],["8","5"],["10","9"],["10","7"],["3","2"],["3","1"],["5","4"],["5","6"]]});
+Object.assign(scenarioData,{untitledA:untitledTreeA,untitledB:untitledTreeB,figureA:figureTreeA,figureB:figureTreeB,treeMakePre:{title:"Tree-making exercise · Preorder + inorder",cardLabel:"Reconstruct · Preorder + inorder",prompt:"Draw the unique binary tree from the given preorder and inorder traversals. The tree begins blank; identify a root, split inorder, and recurse.",tree:"binary",traversals:["preorder"],reconstruct:true,reconstructionSet:0,code:{preorder:`BinaryNode<T> build(preorder, inorder) {\n    if (preorder is empty) return null;\n    root = preorder.first();\n    split inorder around root;\n    root.left = build(left preorder, left inorder);\n    root.right = build(right preorder, right inorder);\n    return root;\n}`}},treeMakePost:{title:"Tree-making exercise · Postorder + inorder",cardLabel:"Reconstruct · Postorder + inorder",prompt:"Draw the unique binary tree from the given postorder and inorder traversals. Postorder identifies the root from the end, then recurse right before left.",tree:"binary",traversals:["postorder"],reconstruct:true,reconstructionSet:1,code:{postorder:`BinaryNode<T> build(postorder, inorder) {\n    if (postorder is empty) return null;\n    root = postorder.last();\n    split inorder around root;\n    root.right = build(right postorder, right inorder);\n    root.left = build(left postorder, left inorder);\n    return root;\n}`}}});
+const activityScenarioKeys=["untitledA","untitledB","figureA","figureB","treeMakePre","treeMakePost"];
+
+const binaryNodes=[
+  ["p","50","11","root"],["q","31","31","left subtree"],["r","69","31","right subtree"],
+  ["s","18","54","left subtree"],["t","44","54","right subtree"],["u","84","54","leaf"],
+  ["v","10","80","leaf"],["w","26","80","leaf"]
+];
+const naryNodes=[
+  ["A","50","10","root"],["B","15","31","child"],["C","38","31","child"],["D","62","31","child"],["E","85","31","child"],
+  ["F","10","56","child"],["G","22","56","leaf"],["H","38","56","leaf"],["I","55","56","leaf"],["J","70","56","child"],["K","85","56","leaf"],
+  ["L","5","83","leaf"],["M","11","83","leaf"],["N","17","83","leaf"],["O","65","83","leaf"],["P","75","83","leaf"]
+];
+const binaryEdges=[["p","q"],["p","r"],["q","s"],["q","t"],["r","u"],["s","v"],["s","w"]];
+const naryEdges=[["A","B"],["A","C"],["A","D"],["A","E"],["B","F"],["B","G"],["C","H"],["D","I"],["D","J"],["E","K"],["F","L"],["F","M"],["F","N"],["J","O"],["J","P"]];
+
+function data(){return scenarioCustomTree?scenarioCustomTree.orders[traversal]:orders[tree][traversal]}
+function renderTree(){
+  const area=$("tree");
+  const nodes=scenarioCustomTree?scenarioCustomTree.nodes:(tree==="binary"?binaryNodes:naryNodes);
+  const edges=scenarioCustomTree?scenarioCustomTree.edges:(tree==="binary"?binaryEdges:naryEdges);
+  const positions={};
+  nodes.forEach(n=>positions[n[0]]={x:n[1],y:n[2]});
+  area.innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none">${edges.map((e,i)=>`<line class="edge" id="edge-${i}" x1="${positions[e[0]].x}" y1="${positions[e[0]].y}" x2="${positions[e[1]].x}" y2="${positions[e[1]].y}"></line>`).join("")}</svg><div class="ring"></div>`;
+  nodes.forEach(n=>{
+    area.innerHTML+=`<div class="node" data-node="${n[0]}" style="left:${n[1]}%;top:${n[2]}%">${n[0]}<small>${n[3]}</small></div>`;
+  });
+  area.querySelectorAll(".node").forEach(node=>node.addEventListener("click",()=>{
+    const index=data().indexOf(node.dataset.node);
+    step=Math.max(0,index);
+    $("selected").textContent=`Node ${node.dataset.node} selected. It appears at visit position ${index+1} in this traversal.`;
+    render();
+  }));
+}
+function render(){
+  const order=data(),current=order[step],info=traversalInfo[traversal];
+  document.querySelectorAll("[data-tree]").forEach(b=>b.classList.toggle("active",b.dataset.tree===tree));
+  document.querySelectorAll("[data-traversal]").forEach(b=>{
+    b.classList.toggle("active",b.dataset.traversal===traversal);
+    b.classList.toggle("disabled",tree==="nary"&&b.dataset.traversal==="inorder");
+  });
+  $("inspectorTitle").textContent=info[0];
+  $("inspectorDescription").textContent=tree==="nary"&&traversal==="inorder"?"Inorder is not defined for an ordered general tree without a special convention.":"The highlighted node is the next node to visit.";
+  $("concept").textContent=info[1];
+  $("metricTree").textContent=tree==="binary"?"Binary":"N-ary";
+  $("metricNode").textContent=current||"Done";
+  $("metricFrontier").textContent=info[2];
+  $("cue").textContent=info[3];
+  $("counter").textContent=step+" / "+order.length;
+  $("timeline").style.width=(step/order.length*100)+"%";
+  $("progressBar").style.width=(step/order.length*100)+"%";
+  $("trail").innerHTML=order.map((x,i)=>`<span class="token ${i===step?"current":i<step?"visited":""}">${x}</span>`).join("");
+  document.querySelectorAll(".node").forEach(node=>{
+    const i=order.indexOf(node.dataset.node);
+    node.classList.toggle("active",i===step);
+    node.classList.toggle("visited",i>=0&&i<step);
+    node.classList.toggle("dim",i>step);
+  });
+  const edgeEls=document.querySelectorAll(".edge");
+  edgeEls.forEach(e=>e.classList.remove("visited"));
+  const edgePairs=scenarioCustomTree?scenarioCustomTree.edges:(tree==="binary"?binaryEdges:naryEdges);
+  if(!document.querySelector(".lab").classList.contains("reconstruction-mode"))for(let i=0;i<step;i++){
+    const node=order[i],nextNode=order[i+1];
+    const edgeIndex=edgePairs.findIndex(e=>e[0]===node&&e[1]===nextNode);
+    if(edgeIndex>=0){const edgeElement=$("edge-"+edgeIndex);if(edgeElement)edgeElement.classList.add("visited")}
+  }
+  $("caption").textContent=`${tree==="binary"?"Binary tree":"N-ary tree"} • ${traversal==="levelorder"?"breadth-first":"depth-first"} navigation`;
+  $("play").textContent=playing?"Ⅱ":"▶";
+}
+function reset(){playing=false;clearInterval(timer);step=0;render()}
+function next(){if(step<data().length)step++;else step=0;render()}
+function back(){step=Math.max(0,step-1);render()}
+function play(){
+  if(tree==="nary"&&traversal==="inorder")return;
+  if(playing){playing=false;clearInterval(timer);render();return}
+  playing=true;
+  timer=setInterval(()=>{if(step>=data().length){playing=false;clearInterval(timer);render();return}step++;render()},700);
+  render();
+}
+
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[char]))}
+function renderCodeLines(code, focusLines=[]){
+  return code.split("\n").map((line,index)=>`<span class="code-line ${focusLines.includes(index+1)?"focus":""}" data-number="${index+1}">${escapeHtml(line)||" "}</span>`).join("");
+}
+function buildReconstructionModel(challenge){
+  let traversalIndex=challenge.mode==="postorder"?challenge.postorder.length-1:0;
+  function build(inLeft,inRight){
+    if(inLeft>inRight)return null;
+    const value=challenge.mode==="postorder"?challenge.postorder[traversalIndex--]:challenge.preorder[traversalIndex++],split=challenge.inorder.indexOf(value),node={value,left:null,right:null,split};
+    if(challenge.mode==="postorder"){node.right=build(split+1,inRight);node.left=build(inLeft,split-1)}else{node.left=build(inLeft,split-1);node.right=build(split+1,inRight)}
+    return node;
+  }
+  return build(0,challenge.inorder.length-1);
+}
+function reconstructionSteps(challenge){
+  const model=buildReconstructionModel(challenge),added=[],steps=[];
+  function walk(node,inLeft,inRight){
+    if(!node)return;
+    added.push(node.value);
+    const left=challenge.inorder.slice(inLeft,node.split),right=challenge.inorder.slice(node.split+1,inRight+1),interval=challenge.inorder.slice(inLeft,inRight+1);
+    const source=challenge.mode==="postorder"?"postorder last":"preorder first",leftText=left.length?left.join(", "):"nothing",rightText=right.length?right.join(", "):"nothing";
+    steps.push({label:`${steps.length+1} · Choose ${node.value} as root`,text:`The ${source} value is ${node.value}. It becomes the root of the current inorder interval.`,nodes:added.slice(),lines:[3],output:`Root of [${interval.join(", ")}] = ${node.value}`});
+    steps.push({label:`${steps.length+1} · Split around ${node.value}`,text:`Inorder places ${leftText} to the left and ${rightText} to the right of ${node.value}.`,nodes:added.slice(),lines:[4],output:`Left: ${left.length?left.join(", "):"∅"}  |  Right: ${right.length?right.join(", "):"∅"}`});
+    if(challenge.mode==="postorder"){walk(node.right,node.split+1,inRight);walk(node.left,inLeft,node.split-1)}else{walk(node.left,inLeft,node.split-1);walk(node.right,node.split+1,inRight)}
+  }
+  walk(model,0,challenge.inorder.length-1);return {model,steps};
+}
+function scenarioSteps(key, mode){
+  const item=scenarioData[key];
+  const order=item.orders?item.orders[mode]:(item.tree==="binary"?orders.binary:orders.nary)[mode];
+  if(item.reconstruct){
+    return reconstructionSteps(reconstructionChallenges[reconstructionChallenge]).steps;
+  }
+  const lineMap={preorder:[3],inorder:[4],postorder:[5],levelorder:[4,5,6,7]};
+  return order.map((node,index)=>({
+    label:`${index+1} · Visit ${node}`,
+    text:mode==="levelorder"?`The queue removes ${node}. Enqueue its children at the back so the frontier stays first-in, first-out.`:`The traversal reaches ${node}; this is the moment the visit statement executes for ${mode}.`,
+    nodes:order.slice(0,index+1),
+    lines:lineMap[mode],
+    output:order.slice(0,index+1).join(" → ")
+  }));
+}
+function applyScenarioHighlight(current){
+  document.querySelectorAll(".node").forEach(node=>{
+    const included=current.nodes.includes(node.dataset.node);
+    node.classList.toggle("active",included&&node.dataset.node===current.nodes[current.nodes.length-1]);
+    node.classList.toggle("visited",included&&node.dataset.node!==current.nodes[current.nodes.length-1]);
+    node.classList.toggle("dim",!included);
+  });
+}
+function renderReconstructionTree(visibleNodes){
+  const challenge=reconstructionChallenges[reconstructionChallenge],model=buildReconstructionModel(challenge),visible=new Set(visibleNodes),positions={},edges=[],nodes=[];
+  function layout(node,depth,left,right,parent=null){
+    if(!node)return;
+    positions[node.value]={x:(left+right)/2,y:18+depth*21};
+    if(parent)edges.push([parent,node.value]);
+    nodes.push(node);
+    layout(node.left,depth+1,left,(left+right)/2,node.value);layout(node.right,depth+1,(left+right)/2,right,node.value);
+  }
+  layout(model,0,8,92);
+  const area=$("tree"),visibleEdges=edges.filter(edge=>visible.has(edge[0])&&visible.has(edge[1]));
+  area.innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none">${visibleEdges.map((e,i)=>`<line class="edge" id="edge-${i}" x1="${positions[e[0]].x}" y1="${positions[e[0]].y}" x2="${positions[e[1]].x}" y2="${positions[e[1]].y}"></line>`).join("")}</svg>`;
+  nodes.filter(node=>visible.has(node.value)).forEach(node=>{area.innerHTML+=`<div class="node" data-node="${node.value}" style="left:${positions[node.value].x}%;top:${positions[node.value].y}%">${node.value}<small>reconstructed</small></div>`});
+  area.querySelectorAll(".node").forEach(node=>node.addEventListener("click",()=>{$("selected").textContent=`Node ${node.dataset.node} is part of the reconstructed tree.`}));
+}
+function renderScenarioAnswerKey(key){
+  const box=$("scenarioAnswerKey");
+  if(!box)return;
+  const scenarioItem=scenarioData[key];
+  let answer;
+  if(scenarioItem.orders)answer=scenarioItem.traversals.map(mode=>`${mode}: ${scenarioItem.orders[mode].join(", ")}`).join("\n");
+  else if(key==="page41")answer="Preorder:  p, q, s, v, w, t, r, u\nInorder:   v, s, w, q, t, p, r, u\nPostorder: v, w, s, t, q, u, r, p\nLevel:     p, q, r, s, t, u, v, w";
+  else if(scenarioItem.reconstruct){
+    const challenge=reconstructionChallenges[reconstructionChallenge],model=buildReconstructionModel(challenge),links=[];
+    (function collect(node){if(!node)return; if(node.left)links.push(`${node.value}.left = ${node.left.value}`);if(node.right)links.push(`${node.value}.right = ${node.right.value}`);collect(node.left);collect(node.right)})(model);
+    const sequenceName=challenge.mode==="postorder"?"Postorder":"Preorder",sequence=challenge.mode==="postorder"?challenge.postorder:challenge.preorder;
+    answer=`${sequenceName}: ${sequence.join(", ")}\nInorder:  ${challenge.inorder.join(", ")}\n\nReconstructed links:\n${links.join("\n")}`;
+  }else answer="Preorder:  A, B, F, L, M, N, G, C, H, D, I, J, O, P, K, E\nPostorder: L, M, N, F, G, B, H, C, I, O, P, J, K, D, E, A\nLevel:     A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P\nInorder:   not defined by default for an ordered general tree";
+  box.innerHTML=`<strong>${scenarioAnswerVisible?"Answer key revealed":"Answer key"}</strong><p>${scenarioAnswerVisible?escapeHtml(answer):"Predict first. Use Reveal answer on the activity card when your group is ready."}</p>`;
+}
+function runScenario(key, selectedMode){
+  clearInterval(scenarioTimer);scenarioTimer=null;
+  const item=scenarioData[key];
+  scenarioTraversal=selectedMode||item.traversals[0];scenarioStep=0;
+  scenarioAnswerVisible=false;
+  scenarioCustomTree=item.customTree?{...item.customTree,orders:item.orders}:null;
+  tree=item.tree;traversal=scenarioTraversal;step=0;playing=false;
+  const challenge=item.reconstruct?reconstructionChallenges[reconstructionChallenge]:null;
+  const scenarioPrompt=challenge?challenge.prompt:item.prompt;
+  const scenarioGiven=challenge?`No tree is provided.\n${challenge.mode==="postorder"?"Postorder":"Preorder"}: ${challenge.mode==="postorder"?challenge.postorder.join(", "):challenge.preorder.join(", ")}\nInorder:  ${challenge.inorder.join(", ")}`:item.given;
+  document.querySelector(".lab").classList.add("activity-mode");
+  document.querySelector(".lab").classList.toggle("reconstruction-mode",item.reconstruct);
+  renderTree();render();
+  const deck=$("scenarioDeck");
+  deck.innerHTML=`
+    <div class="activity-question">
+      <div class="activity-question-main"><div class="activity-kicker">${item.title}</div><h3>${challenge?challenge.label+" · Before you animate":"Before you animate"}</h3><p>${scenarioPrompt}</p></div>
+      <div class="activity-given"><strong>${challenge?"Input sequences":"Given from the lecture"}</strong><span>${escapeHtml(scenarioGiven)}</span></div>
+    </div>
+    ${item.reconstruct?`<div class="scenario-toolbar"><span style="color:#a8e9dd;font-size:10px;font-weight:900;margin-right:4px">Choose a new reconstruction set:</span>${reconstructionChallenges.map((set,index)=>`<button class="scenario-mode ${index===reconstructionChallenge?"active":""}" data-reconstruction-challenge="${index}">${set.label}</button>`).join("")}</div>`:""}
+    <div class="scenario-toolbar">
+      ${item.traversals.map(mode=>`<button class="scenario-mode ${mode===scenarioTraversal?"active":""}" data-scenario-mode="${mode}">${mode}</button>`).join("")}
+      <span style="color:#91b4bb;font-size:10px;margin-left:4px">Choose a traversal, then step through the answer.</span>
+    </div>
+    <div class="activity-controls">
+      <button id="scenarioReset">↺ Reset</button><button id="scenarioPrev">‹ Previous</button><button class="primary-action" id="scenarioRun">▶ Play steps</button><button id="scenarioNext">Next ›</button>
+      <span class="activity-progress" id="scenarioProgress"></span>
+    </div>
+    <div class="activity-step-note"><div class="step-explain"><strong>What to say now</strong><p id="scenarioText"></p></div><div class="step-output"><strong>Output so far</strong><p id="scenarioOutput"></p></div></div>
+    <div class="activity-steps" id="scenarioSteps"></div>
+    <div class="scenario-code-block"><div class="scenario-code-label">Matching code <span>the gold line is the event happening now</span></div><pre class="scenario-code-lines" id="scenarioCode"></pre></div>
+    <div class="scenario-answer-key" id="scenarioAnswerKey"></div>`;
+  document.querySelectorAll("[data-scenario-mode]").forEach(button=>button.onclick=()=>runScenario(key,button.dataset.scenarioMode));
+  document.querySelectorAll("[data-reconstruction-challenge]").forEach(button=>button.onclick=()=>{reconstructionChallenge=Number(button.dataset.reconstructionChallenge);runScenario(key)});
+  $("scenarioReset").onclick=()=>{clearInterval(scenarioTimer);scenarioTimer=null;scenarioStep=0;updateScenarioPanel(key)};
+  $("scenarioPrev").onclick=()=>{clearInterval(scenarioTimer);scenarioTimer=null;scenarioStep=Math.max(0,scenarioStep-1);updateScenarioPanel(key)};
+  $("scenarioNext").onclick=()=>{clearInterval(scenarioTimer);scenarioTimer=null;scenarioStep=Math.min(scenarioSteps(key,scenarioTraversal).length-1,scenarioStep+1);updateScenarioPanel(key)};
+  $("scenarioRun").onclick=()=>{
+    if(scenarioTimer){clearInterval(scenarioTimer);scenarioTimer=null;$("scenarioRun").textContent="▶ Play steps";return}
+    if(scenarioStep>=scenarioSteps(key,scenarioTraversal).length-1)scenarioStep=0;
+    $("scenarioRun").textContent="Ⅱ Pause";updateScenarioPanel(key);
+    scenarioTimer=setInterval(()=>{
+      const total=scenarioSteps(key,scenarioTraversal).length;
+      if(scenarioStep>=total-1){clearInterval(scenarioTimer);scenarioTimer=null;$("scenarioRun").textContent="↻ Replay steps";return}
+      scenarioStep++;updateScenarioPanel(key);
+    },1100);
+  };
+  updateScenarioPanel(key);
+}
+function updateScenarioPanel(key){
+  const item=scenarioData[key],steps=scenarioSteps(key,scenarioTraversal),current=steps[scenarioStep];
+  $("scenarioSteps").innerHTML=steps.map((stepInfo,index)=>`<div class="scenario-step ${index===scenarioStep?"active":""}" data-scenario-step="${index}"><strong>${stepInfo.label}</strong><span>${stepInfo.text}</span></div>`).join("");
+  document.querySelectorAll("[data-scenario-step]").forEach(el=>el.onclick=()=>{clearInterval(scenarioTimer);scenarioTimer=null;scenarioStep=Number(el.dataset.scenarioStep);updateScenarioPanel(key)});
+  $("scenarioText").textContent=current.text;$("scenarioOutput").textContent=current.output;$("scenarioProgress").textContent=`Step ${scenarioStep+1} of ${steps.length}`;
+  $("scenarioCode").innerHTML=renderCodeLines(item.code[scenarioTraversal]||item.code.preorder,current.lines);
+  renderScenarioAnswerKey(key);
+  const order=item.orders?item.orders[scenarioTraversal]:(item.tree==="binary"?orders.binary:orders.nary)[scenarioTraversal];
+  step=Math.max(0,order.indexOf(current.nodes[current.nodes.length-1]));
+  if(item.reconstruct)renderReconstructionTree(current.nodes);
+  render();applyScenarioHighlight(current);
+  if($("scenarioRun")&&!scenarioTimer&&scenarioStep<steps.length-1)$("scenarioRun").textContent="▶ Play steps";
+}
+function renderCards(){
+  const activityMode=activeScreen==="activities";
+  const applicationMode=activeScreen==="applications";
+  const subsetMode=activeScreen==="subsets";
+  if(!subsetMode)pauseSubsetAnimation();
+  document.querySelector(".content").classList.toggle("applications-screen",applicationMode);
+  document.querySelector(".content").classList.toggle("subsets-screen",subsetMode);
+  document.querySelector(".lab").classList.toggle("activity-mode",activityMode);
+  if(!activityMode){scenarioCustomTree=null;document.querySelector(".lab").classList.remove("reconstruction-mode");tree="binary";traversal="preorder";renderTree();render()}
+  if(subsetMode){
+    clearInterval(scenarioTimer);scenarioTimer=null;
+    $("scenarioDeck").innerHTML="";$("cards").innerHTML="";$("answerPanel").classList.remove("show");
+    renderSubsetStudio();
+    return;
+  }
+  const set=screenActivities[activeScreen] || stations[station];
+  document.querySelector(".stations").style.display="none";
+  $("activityTitle").textContent=set.title;
+  $("activitySubtitle").textContent=activityMode?(instructor?"Instructor view: ask for a prediction before each gold line appears.":"Student view: choose one exercise, predict, then move one step at a time."):(instructor?"Instructor mode: pause before every reveal and ask students to defend the rule.":set.subtitle||"Student mode: predict first, then reveal the animated answer.");
+  if(applicationMode){
+    $("answerPanel").classList.remove("show");
+    $("scenarioDeck").innerHTML="";
+    $("cards").innerHTML=`<div class="application-intro"><strong>Trees are not just classroom diagrams.</strong><p>Choose an application below. Start with the problem, identify the tree type, then map the structure onto the lab tree to discuss what traversal or operation the system would perform.</p></div>`+applicationData.map((app,index)=>`<article class="application-card"><span class="application-type">${index+1} · ${app.type}</span><h3>${app.title}</h3><h4>The problem</h4><p>${app.problem}</p><h4>How the tree helps</h4><p>${app.solves}</p><p class="application-complexity">${app.complexity}</p><p class="application-prompt"><strong>Discuss:</strong> ${app.prompt}</p><p class="application-sources">Source: ${app.sources.map((url,i)=>`<a href="${url}" target="_blank" rel="noopener">reference ${i+1}</a>`).join(" · ")}</p><div class="application-actions"><button class="primary-app" data-map-application="${index}">Map on tree</button><button data-discuss-application="${index}">Open prompt</button></div></article>`).join("");
+    document.querySelectorAll("[data-map-application]").forEach(btn=>btn.onclick=()=>{
+      const app=applicationData[Number(btn.dataset.mapApplication)];
+      document.querySelector('[data-screen="overview"]').click();
+      scenarioCustomTree=null;tree=app.tree;traversal=app.traversal;renderTree();reset();
+      $("activitySubtitle").textContent=`${app.title}: ${app.type} mapped to the lab tree. Ask what the nodes and edges represent before pressing play.`;
+      $("lab").scrollIntoView({behavior:"smooth",block:"start"});
+    });
+    document.querySelectorAll("[data-discuss-application]").forEach(btn=>btn.onclick=()=>{
+      const app=applicationData[Number(btn.dataset.discussApplication)];
+      $("modalTitle").textContent=app.title;
+      $("modalText").textContent=`${app.problem} ${app.solves}`;
+      $("modalCode").textContent=`Discussion prompt\n${app.prompt}\n\nTree type: ${app.type}\nComplexity: ${app.complexity}`;
+      $("modal").classList.add("show");
+    });
+    return;
+  }
+  if(activityMode){
+    $("answerPanel").classList.remove("show");
+    $("cards").innerHTML=activityScenarioKeys.map((key,index)=>{
+      const item=scenarioData[key];
+      const label=`${index+1} · ${item.cardLabel}`;
+      const target=item.reconstruct?(item.reconstructionSet===0?"Root from preorder first":"Root from postorder last"):"Compare four traversal rules";
+      return `<article class="card ${key===activeScenarioKey?"accent":""}"><div class="activity-kicker">${label}</div><h3>${item.title.replace(" • "," — ")}</h3><p><strong>Task:</strong> ${item.prompt}</p><p style="margin-top:7px;color:#087b7b"><strong>Focus:</strong> ${target}</p><button class="simulate" data-open-scenario="${key}">Open chamber</button><button class="reveal" data-reveal-scenario="${key}">${instructor?"Show answer":"Reveal answer"}</button></article>`;
+    }).join("");
+    document.querySelectorAll("[data-open-scenario]").forEach(btn=>btn.onclick=()=>{activeScenarioKey=btn.dataset.openScenario;const item=scenarioData[activeScenarioKey];if(item.reconstruct)reconstructionChallenge=item.reconstructionSet;renderCards();runScenario(activeScenarioKey)});
+    document.querySelectorAll("[data-reveal-scenario]").forEach(btn=>btn.onclick=()=>{activeScenarioKey=btn.dataset.revealScenario;const item=scenarioData[activeScenarioKey];if(item.reconstruct)reconstructionChallenge=item.reconstructionSet;runScenario(activeScenarioKey);scenarioAnswerVisible=true;const total=scenarioSteps(activeScenarioKey,scenarioTraversal).length;scenarioStep=total-1;updateScenarioPanel(activeScenarioKey)});
+    if(!$("scenarioDeck").innerHTML||!scenarioData[activeScenarioKey])runScenario(activeScenarioKey);
+    return;
+  }
+  $("scenarioDeck").innerHTML="";
+  $("cards").innerHTML=set.cards.map((c,i)=>`<article class="card ${i===0?"accent":""}"><h3>${c[0]}</h3><p>${c[1]}</p><button class="reveal" data-answer="${i}">${instructor?"Show model answer":"Reveal answer"}</button><button class="simulate" data-sim="${c[3]}">Run simulation</button><p class="answer" id="answer-${i}">${c[2].replace(/\n/g,"<br>")}</p></article>`).join("");
+  document.querySelectorAll(".reveal").forEach(btn=>btn.addEventListener("click",()=>{
+    const answer=$("answer-"+btn.dataset.answer);
+    answer.classList.toggle("show");
+    btn.textContent=answer.classList.contains("show")?"Hide answer":"Reveal answer";
+    if(answer.classList.contains("show")){
+      $("answerPanel").classList.add("show");
+      $("answerPanel").innerHTML=`<h3>Animated answer channel</h3><p>${set.cards[Number(btn.dataset.answer)][2].replace(/\n/g,"<br>")}</p>`;
+      $("answerPanel").animate([{opacity:.2,transform:"translateY(8px)"},{opacity:1,transform:"translateY(0)"}],{duration:320});
+    }
+  }));
+  document.querySelectorAll(".simulate").forEach(btn=>btn.addEventListener("click",()=>{
+    const selected=btn.dataset.sim;
+    if(activeScreen==="representation"){
+      $("answerPanel").classList.add("show");
+      $("answerPanel").innerHTML=`<h3>Representation simulation</h3><p>Watch the traversal tree while the selected representation is explained. Array children use 2i and 2i + 1; node representation follows explicit child references.</p>`;
+      tree="binary";traversal=selected;reset();
+      return;
+    }
+    if(activeScreen==="balance"){
+      $("answerPanel").classList.add("show");
+      $("answerPanel").innerHTML=`<h3>Bottom-up balance simulation</h3><p>Postorder reasoning checks children before the parent. Start at the leaves, compute their heights, then compare the two child heights at each ancestor.</p>`;
+      tree="binary";traversal="postorder";reset();
+      return;
+    }
+    if(activeScreen==="code"){
+      tree="binary";traversal=selected;reset();play();
+      return;
+    }
+    tree=activeScreen==="activities"&&selected==="levelorder"?"binary":"binary";
+    traversal=selected;reset();play();
+  }));
+}
+function guide(){
+  $("modalTitle").textContent=instructor?"Instructor teaching guide":"How to use the lab";
+  $("modalText").textContent=instructor?"Pause before each animation. Ask students to identify the next node, name the frontier structure, and explain why the next edge is selected. For the n-ary tree, explicitly discuss why inorder is not defined by default.":"Select a tree, choose a traversal, predict the order, and use the controls to animate the answer. Then open an activity station and connect the animation to implementation.";
+  $("modalCode").textContent=instructor?`Teaching loop
+1. Name the root, children, leaves, and subtrees.
+2. Ask students to predict the next node.
+3. Advance one step.
+4. Ask what the stack or queue contains.
+5. Reveal the complete sequence.
+6. Move the visit line in Java code.`:`Student loop
+1. Observe.
+2. Predict.
+3. Animate.
+4. Trace.
+5. Explain.
+6. Implement.`;
+  $("modal").classList.add("show");
+}
+document.querySelectorAll("[data-tree]").forEach(b=>b.addEventListener("click",()=>{
+  tree=b.dataset.tree;
+  if(tree==="nary"&&traversal==="inorder")traversal="preorder";
+  reset();renderTree();render();
+}));
+document.querySelectorAll("[data-traversal]").forEach(b=>b.addEventListener("click",()=>{
+  if(tree==="nary"&&b.dataset.traversal==="inorder")return;
+  traversal=b.dataset.traversal;reset();
+}));
+document.querySelectorAll("[data-station]").forEach(b=>b.addEventListener("click",()=>{
+  station=b.dataset.station;
+  document.querySelectorAll("[data-station]").forEach(x=>x.classList.toggle("active",x===b));
+  renderCards();
+}));
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{
+  instructor=b.dataset.mode==="instructor";
+  document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));
+  $("hudMode").textContent=instructor?"Instructor mode":"Student mode";
+  renderCards();
+}));
+document.querySelectorAll("[data-screen]").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("[data-screen]").forEach(x=>x.classList.toggle("active",x===b));
+  const s=b.dataset.screen;
+  activeScreen=s;
+  $("crumb").textContent=b.textContent.trim();
+  const content={
+    overview:["Run the Tree Traversals example.","Use the p–q–r–s–t–u–v–w tree from the lecture slides to compare preorder, inorder, postorder, and level-order.","traversal"],
+    terminology:["Make the vocabulary visible.","Use the tree as a spatial model for height, depth, leaves, ancestors, descendants, and subtrees.","terminology"],
+    balance:["Compare shapes before checking balance.","Connect full, complete, balanced, and unbalanced structures with animated examples.","counts"],
+    representation:["Represent the same structure two ways.","Move between array indices and linked node references.","array"],
+    activities:["Practice with new tree shapes.","Work through activity arena, the two numeric trees, and reconstruction from preorder/inorder or postorder/inorder.","traversal"],
+    subsets:["Build subsets by backtracking.","At each index, animate the include/exclude decision and connect the recursion state to the Java implementation.","traversal"],
+    applications:["See trees in the systems around you.","Connect file systems, databases, compilers, browsers, AI, networking, and analytics to the tree structures behind them.","traversal"],
+    code:["Translate the animation into Java.","Use accessors, recursion, subtree copies, and traversal methods.","node"]
+  }[s];
+  $("pageTitle").textContent=content[0];$("pageSubtitle").textContent=content[1];station=content[2];renderCards();
+}));
+$("play").addEventListener("click",play);$("next").addEventListener("click",next);$("back").addEventListener("click",back);$("resetBtn").addEventListener("click",reset);$("immersiveBtn").addEventListener("click",()=>$("lab").classList.toggle("immersive"));
+$("vrBtn").addEventListener("click",()=>{$("lab").classList.toggle("immersive");$("vrBtn").textContent=$("lab").classList.contains("immersive")?"Exit VR view ◇":"Enter VR view ◇"});
+$("guideBtn").addEventListener("click",guide);$("closeModal").addEventListener("click",()=>$("modal").classList.remove("show"));$("modal").addEventListener("click",e=>{if(e.target.id==="modal")$("modal").classList.remove("show")});
+$("copySequence").addEventListener("click",()=>{navigator.clipboard?.writeText("Observe → Predict → Animate → Explain → Implement");$("copySequence").textContent="Copied";setTimeout(()=>$("copySequence").textContent="Copy sequence",1100)});
+
+renderTree();render();renderCards();
+</script>
+<script src="../course.js"></script>
+<script src="../lab-shell.js" data-topic="trees"></script>
+</body>
+</html>

@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SortSearch Algorithm Lab</title>
+<style>
+:root{--navy:#10243d;--blue:#193d5d;--deep:#081a2e;--teal:#18b7ad;--mint:#8eead7;--gold:#f4b942;--coral:#ee7866;--ink:#172839;--muted:#718594;--line:#dce7ec;--paper:#f5f9fb;--white:#fff;--purple:#8b7cf6;--shadow:0 18px 50px rgba(16,36,61,.14)}
+*{box-sizing:border-box}body{margin:0;background:#edf3f6;color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer}.app{min-height:100vh;display:grid;grid-template-columns:245px 1fr}.sidebar{background:linear-gradient(180deg,#10243d,#102e4c);color:#fff;padding:22px 15px;display:flex;flex-direction:column;gap:23px}.brand{display:flex;align-items:center;gap:10px;padding:0 8px}.logo{width:39px;height:39px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(135deg,var(--gold),#ffe49a);color:var(--navy);font-weight:950;font-size:19px}.brand strong{font-size:14px;letter-spacing:.05em}.brand small{display:block;color:#a9c0cb;font-size:10px;margin-top:3px}.label{margin:0 9px 7px;color:#91aebb;font-size:9px;text-transform:uppercase;letter-spacing:.13em}.nav{display:flex;flex-direction:column;gap:4px}.nav button{border:0;border-radius:10px;background:transparent;color:#c6d7de;text-align:left;padding:11px 12px;font-size:12px;display:flex;align-items:center;gap:10px}.nav button:hover,.nav button.active{background:rgba(244,185,66,.16);color:#fff}.nav button.active{box-shadow:inset 3px 0 var(--gold)}.nav i{color:var(--gold);font-style:normal;width:17px;text-align:center}.progress{margin-top:auto;padding:14px;border:1px solid rgba(255,255,255,.1);border-radius:15px;background:rgba(255,255,255,.08)}.progress h4{margin:0 0 6px;font-size:11px}.progress p{margin:0;color:#abc0ca;font-size:10px;line-height:1.45}.bar{height:7px;border-radius:10px;background:rgba(255,255,255,.13);margin-top:11px;overflow:hidden}.bar span{display:block;height:100%;width:20%;background:linear-gradient(90deg,var(--teal),var(--gold));transition:.3s}.main{min-width:0}.topbar{height:70px;background:rgba(255,255,255,.9);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;backdrop-filter:blur(12px)}.crumb{font-size:12px;color:var(--muted)}.crumb strong{color:var(--ink)}.top-right{display:flex;gap:9px;align-items:center}.badge{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:20px;background:#fff;padding:8px 11px}.mode{display:flex;gap:3px;padding:3px;background:#fff;border:1px solid var(--line);border-radius:24px}.mode button{border:0;border-radius:20px;background:transparent;color:var(--muted);font-size:10px;padding:7px 11px}.mode button.active{background:var(--navy);color:#fff}.content{padding:25px 28px 34px;display:grid;grid-template-columns:minmax(650px,1fr) 330px;gap:19px}.content.hidden{display:none}.hero{grid-column:1/-1;display:flex;align-items:flex-end;justify-content:space-between}.eyebrow{color:#087b7b;font-size:10px;font-weight:850;letter-spacing:.15em;text-transform:uppercase}h1{color:var(--navy);font-size:28px;letter-spacing:-.04em;margin:5px 0}.hero p{margin:0;color:var(--muted);font-size:13px}.hero-actions{display:flex;gap:8px}.primary,.secondary{border-radius:10px;padding:10px 13px;font-size:11px;font-weight:850}.primary{border:0;background:var(--teal);color:#062d35}.secondary{border:1px solid var(--line);background:#fff;color:var(--navy)}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.lab{grid-column:1;background:var(--navy);border-radius:24px;overflow:hidden;box-shadow:var(--shadow)}.lab-head{display:flex;justify-content:space-between;align-items:center;padding:18px 21px;color:#fff}.lab-title{font-weight:900;font-size:14px}.lab-sub{margin-top:4px;color:#9eb7c0;font-size:10px}.live{display:flex;align-items:center;gap:6px;color:#9be7dc;font-size:9px;font-weight:850;letter-spacing:.1em}.live i{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(24,183,173,.14)}.stage{position:relative;min-height:420px;background:radial-gradient(circle at 50% 24%,rgba(244,185,66,.12),transparent 34%),linear-gradient(180deg,#1a4564,#10243d 88%);overflow:hidden;border-top:1px solid rgba(255,255,255,.1);border-bottom:1px solid rgba(255,255,255,.1)}.stage:before{content:"";position:absolute;inset:0;opacity:.3;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:32px 32px}.stage-caption{position:absolute;left:20px;top:15px;color:#b7d0d7;font-size:10px;letter-spacing:.08em;text-transform:uppercase;z-index:3}.stage-status{position:absolute;right:20px;top:15px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.08);color:#bdd7dc;font-size:9px;z-index:3;max-width:52%;text-align:right}.sort-array{position:absolute;left:22px;right:22px;bottom:67px;height:275px;display:flex;gap:9px;align-items:flex-end;justify-content:center;z-index:2}.sort-cell{position:relative;width:54px;height:265px;display:flex;align-items:flex-end;justify-content:center}.sort-bar{width:100%;height:var(--height);min-height:26px;border-radius:9px 9px 5px 5px;background:linear-gradient(180deg,#2c9caa,#15516a);border:2px solid rgba(142,234,215,.5);box-shadow:0 8px 20px rgba(0,0,0,.18);transition:.35s}.sort-cell span{position:absolute;bottom:-27px;color:#bad3d7;font:11px ui-monospace,SFMono-Regular,Consolas,monospace}.sort-cell small{position:absolute;top:-20px;color:#7f9ca6;font:8px ui-monospace,SFMono-Regular,Consolas,monospace}.sort-cell.active .sort-bar{background:linear-gradient(180deg,#d29a2d,#76521b);border-color:var(--gold);box-shadow:0 0 0 5px rgba(244,185,66,.13),0 10px 26px rgba(244,185,66,.25)}.sort-cell.compare .sort-bar{background:linear-gradient(180deg,#b7675b,#663631);border-color:var(--coral)}.sort-cell.sorted .sort-bar{background:linear-gradient(180deg,#2cbda9,#176b6d);border-color:var(--mint)}.sort-cell.pivot .sort-bar{background:linear-gradient(180deg,#9b8df6,#51479c);border-color:var(--purple)}.stage-foot{position:absolute;left:20px;right:20px;bottom:15px;color:#98c6c7;font-size:10px;z-index:3}.stage-foot strong{color:var(--gold)}.controls{padding:15px 20px 20px;background:#0d2238}.control-line{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.control-select,.number-input,.text-input{padding:9px 10px;border:1px solid rgba(255,255,255,.15);border-radius:8px;background:rgba(255,255,255,.07);color:#fff;font:11px ui-monospace,SFMono-Regular,Consolas,monospace}.control-select option{color:var(--ink)}.text-input.wide{width:190px}.control-select{min-width:150px}.control-button{border:1px solid rgba(255,255,255,.16);border-radius:8px;background:rgba(255,255,255,.07);color:#dceff0;padding:9px 11px;font-size:10px;font-weight:850}.control-button:hover{border-color:var(--teal)}.control-button.primary-action{border-color:var(--teal);background:var(--teal);color:#062d35}.control-button.gold{border-color:var(--gold);background:var(--gold);color:var(--navy)}.timeline-row{display:flex;align-items:center;gap:8px;margin-top:10px}.timeline{height:5px;flex:1;background:rgba(255,255,255,.1);border-radius:9px;overflow:hidden}.timeline span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--gold));transition:.2s}.counter{color:#9eb7c0;font:9px ui-monospace,SFMono-Regular,Consolas,monospace}.hint-strip{margin-top:10px;padding:9px 11px;border-radius:9px;background:rgba(255,255,255,.05);color:#a9c6cc;font-size:10px;line-height:1.45}.hint-strip strong{color:var(--gold)}
+.inspector{grid-column:2;grid-row:2;align-self:start;overflow:hidden}.inspector-head{padding:17px 18px;border-bottom:1px solid var(--line)}.inspector-head h3{margin:0;color:var(--navy);font-size:16px}.inspector-head p{margin:6px 0 0;color:var(--muted);font-size:10px;line-height:1.45}.inspector-body{padding:16px 18px}.info{padding:11px 12px;background:#f4f9fa;border:1px solid #e0ecef;border-radius:11px;margin-bottom:11px}.info h4{margin:0 0 5px;color:#087b7b;font-size:9px;text-transform:uppercase;letter-spacing:.1em}.info p{margin:0;color:#5a737b;font-size:10px;line-height:1.5}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:7px}.metric{padding:9px;border:1px solid var(--line);border-radius:10px}.metric small{display:block;color:var(--muted);font-size:8px;text-transform:uppercase;letter-spacing:.08em}.metric strong{display:block;margin-top:5px;color:var(--navy);font:900 11px ui-monospace,SFMono-Regular,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.code-label{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px;color:#087b7b;font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}.code-label span{color:var(--muted);font-weight:500;letter-spacing:0;text-transform:none}.code-box{margin:0;border-radius:11px;background:#081a2e;color:#bedbdd;padding:10px 0;max-height:275px;overflow:auto;font:10px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;counter-reset:line}.code-line{display:block;position:relative;white-space:pre;padding:0 10px 0 37px}.code-line:before{content:attr(data-number);position:absolute;left:11px;color:#698991}.code-line.focus{background:rgba(244,185,66,.22);color:#fff;border-left:3px solid var(--gold);padding-left:34px}.code-line.focus:before{color:var(--gold);font-weight:900}.operation-note{padding:10px 12px;border-radius:10px;background:#fff8e7;color:#6b541e;font-size:10px;line-height:1.45}.operation-note strong{color:#7f5b0c}.page-grid{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:16px}.wide-card{padding:20px}.wide-card h2{margin:0;color:var(--navy);font-size:19px}.wide-card h3{margin:16px 0 6px;color:var(--navy);font-size:13px}.wide-card p,.wide-card li{color:#56717b;font-size:11px;line-height:1.6}.wide-card ul,.wide-card ol{padding-left:19px}.callout{padding:14px 16px;border-left:5px solid var(--gold);border-radius:0 12px 12px 0;background:#fff8e7;color:#6b541e;font-size:11px;line-height:1.55}.callout.teal{border-left-color:var(--teal);background:#edfbfa;color:#2b6667}.callout.purple{border-left-color:var(--purple);background:#f0efff;color:#4c438c}.chip-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}.chip{padding:7px 9px;border-radius:8px;background:#edfafa;border:1px solid #d4ecea;color:#087b7b;font-size:9px}.chip strong{color:var(--navy)}.method-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:13px}.method-card{padding:17px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#fff,#f7fbfc)}.method-card h3{margin:0 0 7px;color:var(--navy);font-size:14px}.method-card p{margin:0}.method-card code,.wide-card code{font:inherit;color:#155b62;font-weight:800}.tag{display:inline-block;padding:5px 8px;border-radius:7px;background:#edfbfa;color:#087b7b;font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}.notice{padding:12px;border-radius:10px;background:#f3f6ff;border:1px solid #dfe4ff;color:#4c438c;font-size:10px;line-height:1.5}.compare-table{width:100%;border-collapse:collapse;margin-top:13px;font-size:10px}.compare-table th{padding:9px;background:#dcecf9;color:var(--navy);text-align:left;border:1px solid #c2d4df}.compare-table td{padding:9px;color:#557078;border:1px solid #dbe6ea;vertical-align:top;line-height:1.45}.compare-table tr:nth-child(even){background:#f7fafc}.algo-card{padding:18px}.algo-card h2{margin:8px 0 6px;color:var(--navy);font-size:19px}.algo-card p{margin:0;color:#56717b;font-size:11px;line-height:1.55}.java-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.java-card{padding:15px;border:1px solid var(--line);border-radius:13px;background:#f8fbfc}.java-card h3{margin:0 0 8px;color:var(--navy);font-size:13px}.java-card pre{margin:0;padding:11px;border-radius:9px;background:#081a2e;color:#c6e6e1;white-space:pre-wrap;overflow:auto;font:10px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}.source-note{font-size:10px;color:var(--muted);line-height:1.5}.instructor-only{display:none}.instructor .instructor-only{display:block}.answer{display:none}.instructor .answer{display:block;margin-top:11px;padding:10px;border-radius:9px;background:#edfbfa;color:#2b6667;font-size:10px;line-height:1.45}
+.application-card{padding:18px;min-height:190px;position:relative;overflow:hidden;background:linear-gradient(145deg,#fff,#f5fbfb)}.application-card:after{content:"";position:absolute;right:-34px;bottom:-45px;width:130px;height:130px;border-radius:50%;background:rgba(24,183,173,.08)}.application-card h3{margin:9px 0 7px;color:var(--navy);font-size:16px}.application-card p{margin:0;color:#56717b;font-size:11px;line-height:1.55}.application-card .app-why{margin-top:12px;color:#087b7b;font-size:10px;font-weight:800}.choice-board{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;align-items:stretch}.choice-item{padding:15px;border:1px dashed #b9d4d7;border-radius:13px;background:#f8fcfc}.choice-item h3{margin:0 0 7px;color:var(--navy);font-size:13px}.choice-item p{margin:0;color:#56717b;font-size:10px;line-height:1.5}.choice-item .chip-row{margin-top:10px}.activity-grid{grid-column:1/-1;display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:start}.pyraminx-lab{background:var(--navy);border-radius:24px;overflow:hidden;box-shadow:var(--shadow)}.pyra-stagebar{display:flex;gap:7px;flex-wrap:wrap;padding:14px 19px;background:#0d2238;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)}.pyra-stagebtn{border:1px solid rgba(255,255,255,.16);border-radius:9px;background:rgba(255,255,255,.06);color:#cfe3e6;padding:8px 10px;font-size:10px;font-weight:850}.pyra-stagebtn.active{border-color:var(--gold);background:rgba(244,185,66,.18);color:#fff}.pyra-stagebtn small{display:block;color:#8fb2b9;font-size:8px;font-weight:600;margin-top:3px}.pyra-panel{padding:15px 19px 19px;background:#0d2238;color:#d8eff0}.pyra-panel h3{margin:0;color:#fff;font-size:15px}.pyra-panel p{margin:6px 0 0;color:#a8c5ca;font-size:10px;line-height:1.5}.pyra-controls{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.pyra-controls .control-button{min-width:68px}.pyra-visual{position:relative;min-height:330px;background:radial-gradient(circle at 50% 32%,rgba(244,185,66,.14),transparent 33%),linear-gradient(180deg,#1a4564,#10243d 87%);overflow:hidden;border-top:1px solid rgba(255,255,255,.1);border-bottom:1px solid rgba(255,255,255,.1)}.pyra-visual:before{content:"";position:absolute;inset:0;opacity:.28;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:32px 32px}.pyra-caption{position:absolute;left:18px;top:14px;color:#b7d0d7;font-size:9px;letter-spacing:.09em;text-transform:uppercase;z-index:4}.pyra-status{position:absolute;right:18px;top:13px;max-width:54%;text-align:right;color:#bcd8dc;font-size:9px;z-index:4}.pyra-shape{position:absolute;width:248px;height:236px;left:50%;top:51%;transform:translate(-50%,-50%);filter:drop-shadow(0 18px 18px rgba(0,0,0,.28));z-index:2}.pyra-face{position:absolute;width:0;height:0;border-left:100px solid transparent;border-right:100px solid transparent;border-bottom:174px solid #f2bd45;transform-origin:50% 100%;opacity:.98}.pyra-face:after{content:"";position:absolute;left:-91px;top:18px;width:181px;height:2px;background:rgba(16,36,61,.32);transform:rotate(60deg);box-shadow:0 58px 0 rgba(16,36,61,.32)}.face-front{left:24px;top:28px;border-bottom-color:#ee7866}.face-left{left:0;top:29px;border-bottom-color:#2bb4ae;transform:rotate(-60deg);transform-origin:100% 100%}.face-right{left:48px;top:29px;border-bottom-color:#f4b942;transform:rotate(60deg);transform-origin:0 100%}.face-back{left:24px;top:0;border-bottom-color:#8b7cf6;transform:scale(.67);opacity:.5;z-index:-1}.pyra-piece{position:absolute;width:42px;height:42px;transform:rotate(45deg);background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.55);border-radius:8px;z-index:5;transition:.5s}.piece-top{left:103px;top:16px}.piece-left{left:56px;top:83px}.piece-right{right:55px;top:83px}.piece-bottom{left:103px;bottom:8px}.pyra-tip{position:absolute;width:24px;height:24px;border-radius:7px;background:#fff5c4;border:3px solid var(--gold);z-index:8;transition:.6s;box-shadow:0 0 0 4px rgba(244,185,66,.13)}.tip-top{left:112px;top:-1px}.tip-left{left:33px;top:178px}.tip-right{right:33px;top:178px}.tip-back{left:112px;bottom:-2px;background:#d8d2ff;border-color:#a89efc}.pyra-visual.stage-0 .pyra-tip{animation:tipTurn 1.2s ease-in-out infinite}.pyra-visual.stage-1 .pyra-piece{animation:centerGlow 1.4s ease-in-out infinite}.pyra-visual.stage-2 .piece-bottom,.pyra-visual.stage-2 .piece-left,.pyra-visual.stage-2 .piece-right{animation:edgeInsert 1.5s ease-in-out infinite}.pyra-visual.stage-3 .pyra-piece{animation:edgeCycle 1.5s ease-in-out infinite}.pyra-visual.stage-3 .piece-bottom{animation-delay:.35s}.pyra-visual.stage-3 .piece-right{animation-delay:.7s}@keyframes tipTurn{0%,100%{transform:rotate(0) scale(1)}45%{transform:rotate(120deg) scale(1.1)}70%{transform:rotate(180deg) scale(1)}}@keyframes centerGlow{0%,100%{box-shadow:0 0 0 0 rgba(244,185,66,0)}50%{box-shadow:0 0 0 10px rgba(244,185,66,.24)}}@keyframes edgeInsert{0%,100%{transform:rotate(45deg) translate(0,0)}45%{transform:rotate(45deg) translate(15px,8px)}70%{transform:rotate(45deg) translate(0,0)}}@keyframes edgeCycle{0%,100%{transform:rotate(45deg) translate(0,0)}45%{transform:rotate(135deg) translate(7px,-6px)}70%{transform:rotate(45deg) translate(0,0)}}.pyra-readout{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.pyra-readout .metric{border-color:rgba(255,255,255,.13);background:rgba(255,255,255,.05)}.pyra-readout .metric small{color:#8fb2b9}.pyra-readout .metric strong{color:#fff}.debug-card{padding:18px}.debug-card h2{margin:0;color:var(--navy);font-size:18px}.debug-card h3{margin:16px 0 7px;color:var(--navy);font-size:13px}.debug-card p,.debug-card li{color:#56717b;font-size:10px;line-height:1.55}.debug-card ul,.debug-card ol{padding-left:18px}.debug-card .code-box{margin-top:10px;max-height:330px}.debug-prompt{padding:12px 13px;border-radius:11px;background:#fff8e7;border-left:4px solid var(--gold);color:#6b541e;font-size:10px;line-height:1.5}.debug-prompt strong{color:#7f5b0c}.fix-panel{display:none;margin-top:10px;padding:11px;border-radius:10px;background:#edfbfa;border:1px solid #ccebea;color:#2b6667;font-size:10px;line-height:1.5}.fix-panel.revealed{display:block}.role-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}.role{padding:11px 9px;border:1px solid var(--line);border-radius:11px;background:#f8fbfc}.role strong{display:block;color:var(--navy);font-size:10px}.role span{display:block;color:#69818a;font-size:9px;line-height:1.35;margin-top:4px}.deliverables{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.deliverables div{padding:11px;border-radius:10px;background:#f0efff;color:#4c438c;font-size:9px;line-height:1.4}.deliverables strong{display:block;font-size:10px;margin-bottom:4px}@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.95)}to{opacity:1;transform:none}}@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(244,185,66,.2)}50%{box-shadow:0 0 0 8px rgba(244,185,66,0)}}
+.sort-cell.rejected .sort-bar{background:linear-gradient(180deg,#b7675b,#663631);border-color:var(--coral);opacity:.7}
+@media(max-width:1050px){.app{grid-template-columns:205px 1fr}.content{grid-template-columns:1fr}.lab,.inspector{grid-column:1}.inspector{grid-row:auto}.page-grid{grid-template-columns:1fr}.hero{align-items:flex-start;gap:15px;flex-direction:column}}@media(max-width:700px){.app{display:block}.sidebar{position:relative;gap:15px}.progress{display:none}.topbar{padding:0 15px}.badge{display:none}.content{padding:18px 15px}.stage{min-height:490px}.sort-array{gap:4px;left:12px;right:12px}.sort-cell{width:36px}.sort-cell span{font-size:9px}.method-grid,.java-grid{grid-template-columns:1fr}.hero h1{font-size:24px}}
+@media(max-width:1050px){.activity-grid{grid-template-columns:1fr}.role-grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:700px){.choice-board,.pyra-readout{grid-template-columns:1fr}.role-grid{grid-template-columns:repeat(2,1fr)}.deliverables{grid-template-columns:1fr}.pyra-stagebar{padding:12px}.pyra-stagebtn{flex:1 1 44%}.pyra-shape{transform:translate(-50%,-50%) scale(.83)}}
+#screen-applications .hero h1{font-size:36px}#screen-applications .hero p{font-size:16px;line-height:1.55;max-width:850px}#screen-applications .page-grid{gap:22px}#screen-applications .wide-card{padding:26px}#screen-applications .wide-card h2{font-size:25px;line-height:1.2}#screen-applications .wide-card h3{font-size:18px}#screen-applications .wide-card p,#screen-applications .wide-card li{font-size:14px;line-height:1.75}#screen-applications .choice-board{gap:18px}#screen-applications .choice-item{padding:20px}#screen-applications .choice-item h3{font-size:17px}#screen-applications .choice-item p{font-size:13px;line-height:1.65}#screen-applications .application-card{padding:24px;min-height:245px}#screen-applications .application-card .tag{font-size:11px;padding:6px 9px}#screen-applications .application-card h3{font-size:21px;line-height:1.25;margin:14px 0 10px}#screen-applications .application-card p{font-size:14px;line-height:1.7}#screen-applications .application-card .app-why{font-size:13px;line-height:1.5;margin-top:18px}#screen-applications .chip{font-size:11px;padding:8px 10px}#screen-applications .callout{font-size:13px;line-height:1.65}#screen-applications .source-note{font-size:12px;line-height:1.6}@media(max-width:700px){#screen-applications .hero h1{font-size:29px}#screen-applications .hero p{font-size:14px}#screen-applications .wide-card{padding:20px}#screen-applications .wide-card h2{font-size:22px}#screen-applications .wide-card p,#screen-applications .wide-card li{font-size:13px}#screen-applications .application-card{min-height:0;padding:20px}}
+.pyra-shape{width:min(520px,88vw);height:340px;top:53%;filter:drop-shadow(0 18px 18px rgba(0,0,0,.3))}.pyra-svg{width:100%;height:100%;overflow:visible}.svg-face{stroke:rgba(8,26,46,.75);stroke-width:5;stroke-linejoin:round;transition:.4s}.svg-face.face-back{fill:#8b7cf6}.svg-face.face-left{fill:#18b7ad}.svg-face.face-right{fill:#f4b942}.svg-face.face-bottom{fill:#ee7866}.svg-edge{fill:none;stroke:#10243d;stroke-width:17;stroke-linecap:round;opacity:.8;transition:.35s}.svg-edge:after{content:""}.svg-tip{fill:#fff5c4;stroke:#10243d;stroke-width:5;transition:.45s}.svg-axial{fill:#d8f6ed;stroke:#10243d;stroke-width:5;transition:.45s}.svg-labels text{fill:#10243d;font:700 11px system-ui;opacity:.75;text-anchor:middle}.pyra-visual.stage-0 .svg-tip{animation:svgTipTurn 1.25s ease-in-out infinite}.pyra-visual.stage-1 .svg-axial{animation:svgAxialGlow 1.3s ease-in-out infinite}.pyra-visual.stage-2 .svg-edge.edge-lr,.pyra-visual.stage-2 .svg-edge.edge-ld,.pyra-visual.stage-2 .svg-edge.edge-rd{animation:svgEdgeInsert 1.5s ease-in-out infinite}.pyra-visual.stage-3 .svg-edge.edge-tl,.pyra-visual.stage-3 .svg-edge.edge-tr,.pyra-visual.stage-3 .svg-edge.edge-td{animation:svgEdgeCycle 1.6s ease-in-out infinite}.pyra-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;color:#8fb2b9;font-size:9px}.pyra-legend span{display:flex;align-items:center;gap:5px}.pyra-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#fff5c4;border:1px solid #10243d}.pyra-legend .legend-axial{background:#d8f6ed;border-radius:2px}.pyra-legend .legend-edge{width:16px;height:4px;border:0;border-radius:4px;background:#10243d}@keyframes svgTipTurn{0%,100%{transform:scale(1) rotate(0deg);transform-origin:center}45%{transform:scale(1.18) rotate(120deg);transform-origin:center}70%{transform:scale(1) rotate(180deg);transform-origin:center}}@keyframes svgAxialGlow{0%,100%{filter:brightness(1);transform:scale(1);transform-origin:center}50%{filter:brightness(1.55);transform:scale(1.16);transform-origin:center}}@keyframes svgEdgeInsert{0%,100%{stroke:#10243d;stroke-width:17;opacity:.8}45%{stroke:#fff5c4;stroke-width:24;opacity:1}70%{stroke:#10243d;stroke-width:17;opacity:.8}}@keyframes svgEdgeCycle{0%,100%{stroke:#10243d;stroke-width:17;opacity:.8}45%{stroke:#8eead7;stroke-width:24;opacity:1}70%{stroke:#10243d;stroke-width:17;opacity:.8}}@media(max-width:700px){.pyra-shape{width:100%;height:290px}.pyra-svg{transform:scale(.9)}}
+</style>
+<style>
+.uml-card{grid-column:1/-1;padding:20px;background:linear-gradient(145deg,#fff,#f6fbfc)}
+.uml-card h2{margin:8px 0 5px;color:var(--navy);font-size:20px}.uml-card>p{margin:0;color:#56717b;font-size:11px;line-height:1.55}
+.uml-wrap{margin-top:15px;border:1px solid #dce7ec;border-radius:16px;background:#f9fcfd;overflow:auto}.uml-svg{display:block;width:100%;min-width:820px;height:330px}.uml-box{fill:#fff;stroke:#1d5368;stroke-width:2}.uml-box.core{fill:#eafaf7;stroke:#087b7b}.uml-box.state{fill:#fff8e7;stroke:#b9801b}.uml-box.move{fill:#f0efff;stroke:#6a5dd0}.uml-title{font:800 14px Inter,system-ui,sans-serif;fill:#10243d}.uml-line{stroke:#6b8b95;stroke-width:1}.uml-rel{stroke:#087b7b;stroke-width:2;fill:none;marker-end:url(#umlArrow)}.uml-dash{stroke-dasharray:7 5}.uml-label{font:700 10px Inter,system-ui,sans-serif;fill:#56717b}.uml-note{margin:10px 0 0;padding:10px 12px;border-left:4px solid var(--teal);border-radius:0 10px 10px 0;background:#edfbfa;color:#2b6667;font-size:10px;line-height:1.5}
+.uml-code-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}.uml-code-card{border:1px solid var(--line);border-radius:12px;background:#f8fbfc;padding:12px}.uml-code-card h3{margin:0 0 7px;color:var(--navy);font-size:12px}.uml-code-card pre{margin:0;padding:10px;border-radius:9px;background:#081a2e;color:#c6e6e1;white-space:pre-wrap;overflow:auto;font:10px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+.pyra-activity-step{position:absolute;left:18px;right:18px;bottom:15px;padding:9px 11px;border-radius:10px;background:rgba(8,26,46,.78);border:1px solid rgba(142,234,215,.27);color:#e4f7f1;font-size:10px;line-height:1.4;z-index:5}.pyra-activity-step strong{color:var(--gold)}
+.pyra-code-sync{margin-top:10px;padding:10px 11px;border-radius:10px;background:#eef9f7;border:1px solid #ccebea;color:#2b6667;font-size:10px;line-height:1.45}.pyra-code-sync strong{color:#087b7b}.debug-card .code-box{font-size:11px;line-height:1.65;min-height:148px}.pyra-visual.is-paused *{animation-play-state:paused!important}.pyra-visual.is-paused:after{content:'PAUSED';position:absolute;right:18px;bottom:18px;padding:6px 8px;border-radius:7px;background:var(--gold);color:var(--navy);font-size:9px;font-weight:900;letter-spacing:.08em;z-index:7}
+@media(max-width:700px){.uml-code-grid{grid-template-columns:1fr}.uml-svg{min-width:700px}}
+</style>
+<style>
+.codealong-card{grid-column:1/-1;padding:20px;background:linear-gradient(145deg,#fff,#f6fbfc)}
+.codealong-card h2{margin:8px 0 5px;color:var(--navy);font-size:20px}.codealong-card>p{margin:0;color:#56717b;font-size:11px;line-height:1.55}
+.codealong-stepbar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:15px}.codealong-step{padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:#f8fbfc;color:#56717b;font-size:10px;line-height:1.4}.codealong-step strong{display:block;color:var(--navy);font-size:11px;margin-bottom:3px}.codealong-step.active{border-color:var(--teal);background:#edfbfa}
+.codealong-main{display:grid;grid-template-columns:220px 1fr;gap:12px;margin-top:14px}.codealong-files{display:flex;flex-direction:column;gap:6px}.code-file-btn{border:1px solid var(--line);border-radius:9px;background:#fff;color:#56717b;text-align:left;padding:10px 11px;font:700 10px ui-monospace,SFMono-Regular,Consolas,monospace}.code-file-btn:hover,.code-file-btn.active{background:var(--navy);border-color:var(--navy);color:#fff}.code-file-btn small{display:block;margin-top:3px;color:var(--muted);font:9px Inter,system-ui,sans-serif}.code-file-btn.active small{color:#b8d5d9}.codealong-viewer{min-width:0}.codealong-filetop{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px 10px 0 0;background:#0d2238;color:#fff;font:700 11px ui-monospace,SFMono-Regular,Consolas,monospace}.codealong-badge{padding:4px 7px;border-radius:6px;background:#fff0c7;color:#73530c;font:800 9px Inter,system-ui,sans-serif}.codealong-pre{margin:0;min-height:420px;max-height:620px;overflow:auto;padding:15px;border-radius:0 0 10px 10px;background:#081a2e;color:#c6e6e1;font:11px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre}.codealong-note{margin-top:10px;padding:10px 12px;border-left:4px solid var(--gold);border-radius:0 10px 10px 0;background:#fff8e7;color:#6b541e;font-size:10px;line-height:1.5}.codealong-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.codealong-panel{padding:14px;border:1px solid var(--line);border-radius:12px;background:#f8fbfc}.codealong-panel h3{margin:0 0 7px;color:var(--navy);font-size:13px}.codealong-panel p,.codealong-panel li{color:#56717b;font-size:10px;line-height:1.5}.codealong-panel ol,.codealong-panel ul{padding-left:18px;margin:7px 0 0}.bug-chip{display:inline-block;margin:3px 4px 0 0;padding:5px 7px;border-radius:7px;background:#fff0ed;border:1px solid #f3c9c1;color:#9a483c;font:800 9px ui-monospace,SFMono-Regular,Consolas,monospace}
+@media(max-width:800px){.codealong-stepbar,.codealong-grid{grid-template-columns:1fr 1fr}.codealong-main{grid-template-columns:1fr}.codealong-files{display:grid;grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.codealong-stepbar,.codealong-grid{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="../lab-shell.css">
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">↕</div><div><strong>SORTSEARCH</strong><small>CS 2400 • Algorithms Lab</small></div></div>
+    <div><div class="label">Learning path</div><nav class="nav">
+      <button class="active" data-screen="overview"><i>◉</i><span>Overview</span></button>
+      <button data-screen="sorting"><i>↕</i><span>Sorting console</span></button>
+      <button data-screen="searching"><i>⌕</i><span>Searching console</span></button>
+      <button data-screen="comparison"><i>▦</i><span>Compare algorithms</span></button>
+      <button data-screen="java"><i>J</i><span>Java reference</span></button>
+      <button data-screen="applications"><i>◎</i><span>Applications</span></button>
+      <button data-screen="activity"><i>✦</i><span>Activity arena</span></button>
+    </nav></div>
+    <div><div class="label">Experience</div><nav class="nav">
+      <button id="resetAll"><i>↻</i><span>Reset simulations</span></button>
+      <button id="helpBtn"><i>?</i><span>How to use this lab</span></button>
+    </nav></div>
+    <div class="progress"><h4>Algorithm mission</h4><p>Trace the operation, explain the invariant, and connect the animation to the complexity.</p><div class="bar"><span id="progressBar"></span></div></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div class="crumb"><strong>SortSearch Learning Lab</strong> / <span id="crumb">Overview</span></div><div class="top-right"><span class="badge">Lecture companion • Java</span><div class="mode"><button class="active" data-mode="student">Student</button><button data-mode="instructor">Instructor</button></div></div></header>
+
+    <section class="content" id="screen-overview">
+      <div class="hero"><div><div class="eyebrow">Sorting and searching algorithms</div><h1>Make every comparison visible.</h1><p>Follow the array, watch the invariant develop, and use the code trace to explain why an algorithm works.</p></div><div class="hero-actions"><button class="primary" data-jump="sorting">Start with sorting ▶</button><button class="secondary" data-jump="searching">Go to searching</button></div></div>
+      <div class="page-grid"><article class="panel wide-card"><span class="tag">What this lab covers</span><h2>Eight algorithms, one visual language</h2><p>Compare adjacent values with Bubble Sort, select a minimum, insert a key into a sorted prefix, divide and merge, partition around a pivot, restore a heap, scan linearly, and cut a sorted search range in half.</p><div class="chip-row"><span class="chip"><strong>6</strong> sorting algorithms</span><span class="chip"><strong>2</strong> searching algorithms</span><span class="chip"><strong>Java</strong> code traces</span><span class="chip"><strong>Play / pause</strong> every trace</span></div></article><article class="panel wide-card"><h2>How to study with the animation</h2><ol><li>Predict the next comparison before pressing Next.</li><li>Watch which part of the array becomes trustworthy.</li><li>Read the highlighted Java line and name its role.</li><li>Explain the complexity from the work you can see.</li></ol><div class="callout teal"><strong>Good explanation:</strong> names the state, the comparison, the update, and the reason the algorithm can move on.</div></article></div>
+      <div class="page-grid"><article class="panel algo-card"><span class="tag">Sorting</span><h2>From local swaps to divide and conquer</h2><p>Bubble, Selection, and Insertion Sort are straightforward comparison-based methods. Merge, Quick, and Heap Sort organize the work to scale better on larger inputs.</p><div class="method-grid"><div class="method-card"><h3>Simple methods</h3><p>Bubble, Selection, Insertion</p></div><div class="method-card"><h3>Scalable methods</h3><p>Merge, Quick, Heap</p></div></div></article><article class="panel algo-card"><span class="tag">Searching</span><h2>The data’s order changes the question</h2><p>Linear Search works without an ordering assumption. Binary Search is faster, but only after the array is sorted and the ordering invariant is maintained.</p><div class="callout" style="margin-top:13px"><strong>Decision:</strong> before choosing Binary Search, verify that the input is ordered.</div></article></div>
+      <article class="panel wide-card"><p class="source-note">Content coverage follows the referenced article’s discussion of Bubble, Selection, Insertion, Merge, Quick, Heap, Linear, and Binary Search. The lab adds interactive traces and Java implementations for classroom practice.</p></article>
+    </section>
+
+    <section class="content hidden" id="screen-sorting">
+      <div class="hero"><div><div class="eyebrow">Animated sorting environment</div><h1>Watch the sorted region grow.</h1><p>Select an algorithm, predict its next operation, then reveal comparisons and updates one step at a time.</p></div><div class="hero-actions"><button class="secondary" id="loadSortSample">Load lecture sample</button><button class="primary" id="sortTopPlay">Play current trace ▶</button></div></div>
+      <section class="lab"><div class="lab-head"><div><div class="lab-title">Sorting console • array state and Java trace</div><div class="lab-sub">Gold marks the current operation, coral marks a comparison, and teal marks values whose final position is known.</div></div><div class="live"><i></i> LIVE TRACE</div></div><div class="stage"><div class="stage-caption" id="sortCaption">Bubble Sort • comparison trace</div><div class="stage-status" id="sortStatus">Choose an algorithm and build a trace</div><div class="sort-array" id="sortArray"></div><div class="stage-foot"><strong>Invariant:</strong> <span id="sortInvariant">The algorithm has not started.</span></div></div><div class="controls"><div class="control-line"><select class="control-select" id="sortAlgorithm"><option value="bubble">Bubble Sort</option><option value="selection">Selection Sort</option><option value="insertion">Insertion Sort</option><option value="merge">Merge Sort</option><option value="quick">Quick Sort</option><option value="heap">Heap Sort</option></select><input class="text-input wide" id="sortInput" value="7, 3, 5, 1, 6, 2, 4" aria-label="Array values" /><button class="control-button primary-action" id="sortBuildBtn">Build trace</button><button class="control-button gold" id="sortResetBtn">Reset</button></div><div class="timeline-row"><button class="control-button" id="sortPrevBtn">‹</button><button class="control-button" id="sortPlayBtn">▶ Play</button><button class="control-button" id="sortNextBtn">›</button><div class="timeline"><span id="sortTimelineFill"></span></div><span class="counter" id="sortStepCounter">0 / 0</span></div><div class="hint-strip"><strong>Prediction:</strong> before pressing Next, identify the values that can move during this step.</div></div></section>
+      <aside class="panel inspector"><div class="inspector-head"><h3 id="sortInspectorTitle">Ready to explore</h3><p id="sortInspectorDescription">Choose an algorithm, then build its trace.</p></div><div class="inspector-body"><div class="metrics"><div class="metric"><small>Algorithm</small><strong id="metricSortAlgorithm">Bubble</strong></div><div class="metric"><small>Comparisons</small><strong id="metricComparisons">0</strong></div><div class="metric"><small>Swaps / writes</small><strong id="metricMoves">0</strong></div><div class="metric"><small>Complexity</small><strong id="metricSortComplexity">O(n²)</strong></div></div><div class="info" style="margin-top:12px"><h4>What is happening?</h4><p id="sortConcept">The array is waiting for an algorithm trace.</p></div><div class="code-label"><span>Java logic</span><span id="sortCodePhase">waiting</span></div><div class="code-box" id="sortCodeBox"></div><div class="info" style="margin-top:12px"><h4>Teaching cue</h4><p id="sortCue">Ask which part of the array is already trustworthy.</p></div><div class="operation-note" id="sortOperationNote"><strong>Current state:</strong> Build a trace to begin.</div><div class="instructor-only info" style="margin-top:12px"><h4>Instructor note</h4><p>Pause before each swap or partition. Ask students to identify the loop variable, the invariant, and the reason the highlighted line runs.</p></div></div></aside>
+      <div class="page-grid"><article class="panel wide-card"><h2>Algorithm selector</h2><div class="method-grid"><div class="method-card"><h3>Bubble</h3><p>Adjacent comparisons push a large value toward the end.</p></div><div class="method-card"><h3>Selection</h3><p>Find the minimum remaining value and place it next.</p></div><div class="method-card"><h3>Insertion</h3><p>Insert the next value into an already sorted prefix.</p></div><div class="method-card"><h3>Merge</h3><p>Sort halves and combine them with a linear merge.</p></div><div class="method-card"><h3>Quick</h3><p>Partition around a pivot, then recurse on both sides.</p></div><div class="method-card"><h3>Heap</h3><p>Build a max heap and repeatedly move its root to the end.</p></div></div></article><article class="panel wide-card"><h2>Java method signatures</h2><pre class="code-box" style="max-height:none;padding:13px">static void bubbleSort(int[] a)
+static void selectionSort(int[] a)
+static void insertionSort(int[] a)
+static void mergeSort(int[] a, int left, int right)
+static void quickSort(int[] a, int low, int high)
+static void heapSort(int[] a)</pre><div class="callout teal" style="margin-top:13px"><strong>Practice:</strong> choose the same input for two algorithms and compare how many steps their traces require.</div></article></div>
+    </section>
+
+    <section class="content hidden" id="screen-searching">
+      <div class="hero"><div><div class="eyebrow">Animated searching environment</div><h1>Search the structure the data gives you.</h1><p>Linear Search scans. Binary Search eliminates half the remaining range, but only when the array is ordered.</p></div><div class="hero-actions"><button class="secondary" id="loadSearchSample">Load sorted sample</button><button class="primary" id="searchTopPlay">Play current trace ▶</button></div></div>
+      <section class="lab"><div class="lab-head"><div><div class="lab-title">Searching console • comparisons and remaining range</div><div class="lab-sub">Gold marks the current probe, coral marks rejected values, and teal marks the target.</div></div><div class="live"><i></i> SEARCH TRACE</div></div><div class="stage"><div class="stage-caption" id="searchCaption">Linear Search • sequential scan</div><div class="stage-status" id="searchStatus">Choose a search method and target</div><div class="sort-array" id="searchArray"></div><div class="stage-foot"><strong>Invariant:</strong> <span id="searchInvariant">The target may still be anywhere in the active range.</span></div></div><div class="controls"><div class="control-line"><select class="control-select" id="searchAlgorithm"><option value="linear">Linear Search</option><option value="binary">Binary Search</option></select><input class="text-input wide" id="searchInput" value="1, 3, 5, 7, 9, 11, 13, 15" aria-label="Search array" /><input class="number-input" id="searchTarget" type="number" value="11" aria-label="Target" /><button class="control-button primary-action" id="searchBuildBtn">Build trace</button><button class="control-button gold" id="searchResetBtn">Reset</button></div><div class="timeline-row"><button class="control-button" id="searchPrevBtn">‹</button><button class="control-button" id="searchPlayBtn">▶ Play</button><button class="control-button" id="searchNextBtn">›</button><div class="timeline"><span id="searchTimelineFill"></span></div><span class="counter" id="searchStepCounter">0 / 0</span></div><div class="hint-strip"><strong>Prediction:</strong> for Binary Search, name the middle index and the half that can be discarded.</div></div></section>
+      <aside class="panel inspector"><div class="inspector-head"><h3 id="searchInspectorTitle">Ready to explore</h3><p id="searchInspectorDescription">Choose a method, target, and array.</p></div><div class="inspector-body"><div class="metrics"><div class="metric"><small>Algorithm</small><strong id="metricSearchAlgorithm">Linear</strong></div><div class="metric"><small>Target</small><strong id="metricSearchTarget">11</strong></div><div class="metric"><small>Comparisons</small><strong id="metricSearchComparisons">0</strong></div><div class="metric"><small>Complexity</small><strong id="metricSearchComplexity">O(n)</strong></div></div><div class="info" style="margin-top:12px"><h4>What is happening?</h4><p id="searchConcept">The target is waiting to be searched.</p></div><div class="code-label"><span>Java logic</span><span id="searchCodePhase">waiting</span></div><div class="code-box" id="searchCodeBox"></div><div class="info" style="margin-top:12px"><h4>Teaching cue</h4><p id="searchCue">Ask what assumption lets the algorithm discard data.</p></div><div class="operation-note" id="searchOperationNote"><strong>Current state:</strong> Build a search trace to begin.</div><div class="instructor-only info" style="margin-top:12px"><h4>Instructor note</h4><p>For Binary Search, insist that students state the sorted-input precondition before discussing O(log n).</p></div></div></aside>
+      <div class="page-grid"><article class="panel wide-card"><h2>Linear Search</h2><p>Works on unordered data. The algorithm checks values from left to right until it finds the target or reaches the end.</p><div class="chip-row"><span class="chip"><strong>best</strong> O(1)</span><span class="chip"><strong>worst</strong> O(n)</span><span class="chip"><strong>precondition</strong> none</span></div></article><article class="panel wide-card"><h2>Binary Search</h2><p>Requires a sorted array. Each comparison identifies one half that cannot contain the target.</p><div class="chip-row"><span class="chip"><strong>best</strong> O(1)</span><span class="chip"><strong>worst</strong> O(log n)</span><span class="chip"><strong>precondition</strong> sorted input</span></div></article></div>
+    </section>
+
+    <section class="content hidden" id="screen-comparison">
+      <div class="hero"><div><div class="eyebrow">Complexity and design choices</div><h1>There is no single “best” algorithm.</h1><p>Choose based on input order, size, stability, memory limits, and the operation the application needs most.</p></div></div>
+      <article class="panel wide-card"><h2>Sorting comparison</h2><table class="compare-table"><thead><tr><th>Algorithm</th><th>Best</th><th>Average</th><th>Worst</th><th>Extra space</th><th>Stable?</th></tr></thead><tbody><tr><td>Bubble Sort</td><td>O(n)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td>Yes</td></tr><tr><td>Selection Sort</td><td>O(n²)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td>No</td></tr><tr><td>Insertion Sort</td><td>O(n)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td>Yes</td></tr><tr><td>Merge Sort</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n)</td><td>Yes</td></tr><tr><td>Quick Sort</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n²)</td><td>O(log n) average stack</td><td>No</td></tr><tr><td>Heap Sort</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(1)</td><td>No</td></tr></tbody></table></article>
+      <article class="panel wide-card"><h2>Searching comparison</h2><table class="compare-table"><thead><tr><th>Algorithm</th><th>Best</th><th>Worst</th><th>Extra space</th><th>Precondition</th></tr></thead><tbody><tr><td>Linear Search</td><td>O(1)</td><td>O(n)</td><td>O(1)</td><td>None</td></tr><tr><td>Binary Search</td><td>O(1)</td><td>O(log n)</td><td>O(1) iterative</td><td>Sorted array</td></tr></tbody></table><div class="callout" style="margin-top:13px"><strong>Important:</strong> sorting an array before searching is an up-front cost. The choice depends on whether many future searches justify that preparation.</div></article>
+      <div class="page-grid"><article class="panel wide-card"><h2>Stable versus unstable</h2><p>A stable sort preserves the relative order of records with equal keys. This matters when sorting objects by multiple fields, such as sorting students by year after already sorting them by name.</p></article><article class="panel wide-card"><h2>Comparison-based versus non-comparison-based</h2><p>The algorithms in this lab are comparison-based. Counting, radix, and bucket sort use properties of the keys instead of deciding order only through pairwise comparisons.</p></article></div>
+    </section>
+
+    <section class="content hidden" id="screen-java">
+      <div class="hero"><div><div class="eyebrow">Java reference</div><h1>Read the algorithm beside its animation.</h1><p>Use these implementations as a compact class reference. The highlighted code in the consoles follows the same logic.</p></div></div>
+      <div class="java-grid" style="grid-column:1/-1"><article class="panel java-card"><h3>Bubble Sort</h3><pre>static void bubbleSort(int[] a) {
+    for (int end = a.length - 1; end > 0; end--) {
+        boolean swapped = false;
+        for (int i = 0; i < end; i++) {
+            if (a[i] > a[i + 1]) {
+                int temp = a[i];
+                a[i] = a[i + 1];
+                a[i + 1] = temp;
+                swapped = true;
+            }
+        }
+        if (!swapped) return;
+    }
+}</pre></article><article class="panel java-card"><h3>Selection Sort</h3><pre>static void selectionSort(int[] a) {
+    for (int start = 0; start < a.length - 1; start++) {
+        int min = start;
+        for (int j = start + 1; j < a.length; j++) {
+            if (a[j] < a[min]) min = j;
+        }
+        int temp = a[start];
+        a[start] = a[min];
+        a[min] = temp;
+    }
+}</pre></article><article class="panel java-card"><h3>Insertion Sort</h3><pre>static void insertionSort(int[] a) {
+    for (int i = 1; i < a.length; i++) {
+        int key = a[i];
+        int j = i - 1;
+        while (j >= 0 && a[j] > key) {
+            a[j + 1] = a[j];
+            j--;
+        }
+        a[j + 1] = key;
+    }
+}</pre></article><article class="panel java-card"><h3>Merge Sort</h3><pre>static void mergeSort(int[] a, int left, int right) {
+    if (left >= right) return;
+    int mid = left + (right - left) / 2;
+    mergeSort(a, left, mid);
+    mergeSort(a, mid + 1, right);
+    merge(a, left, mid, right);
+}
+
+static void merge(int[] a, int left, int mid, int right) {
+    int[] temp = new int[right - left + 1];
+    int i = left, j = mid + 1, k = 0;
+    while (i <= mid && j <= right)
+        temp[k++] = a[i] <= a[j] ? a[i++] : a[j++];
+    while (i <= mid) temp[k++] = a[i++];
+    while (j <= right) temp[k++] = a[j++];
+    for (int x = 0; x < temp.length; x++) a[left + x] = temp[x];
+}</pre></article><article class="panel java-card"><h3>Quick Sort</h3><pre>static void quickSort(int[] a, int low, int high) {
+    if (low >= high) return;
+    int pivot = partition(a, low, high);
+    quickSort(a, low, pivot - 1);
+    quickSort(a, pivot + 1, high);
+}
+
+static int partition(int[] a, int low, int high) {
+    int pivot = a[high];
+    int i = low;
+    for (int j = low; j < high; j++) {
+        if (a[j] <= pivot) swap(a, i++, j);
+    }
+    swap(a, i, high);
+    return i;
+}</pre></article><article class="panel java-card"><h3>Heap Sort</h3><pre>static void heapSort(int[] a) {
+    for (int i = a.length / 2 - 1; i >= 0; i--)
+        heapify(a, a.length, i);
+    for (int end = a.length - 1; end > 0; end--) {
+        swap(a, 0, end);
+        heapify(a, end, 0);
+    }
+}
+
+static void heapify(int[] a, int size, int root) {
+    int largest = root;
+    int left = 2 * root + 1, right = left + 1;
+    if (left < size && a[left] > a[largest]) largest = left;
+    if (right < size && a[right] > a[largest]) largest = right;
+    if (largest != root) { swap(a, root, largest); heapify(a, size, largest); }
+}</pre></article><article class="panel java-card"><h3>Linear Search</h3><pre>static int linearSearch(int[] a, int target) {
+    for (int i = 0; i < a.length; i++) {
+        if (a[i] == target) return i;
+    }
+    return -1;
+}</pre></article><article class="panel java-card"><h3>Binary Search</h3><pre>static int binarySearch(int[] a, int target) {
+    int low = 0, high = a.length - 1;
+    while (low <= high) {
+        int mid = low + (high - low) / 2;
+        if (a[mid] == target) return mid;
+        if (a[mid] < target) low = mid + 1;
+        else high = mid - 1;
+    }
+    return -1;
+}</pre></article></div>
+      <article class="panel wide-card" style="grid-column:1/-1"><p class="source-note">The algorithms and complexity discussion are based on the referenced article. The Java versions here are classroom implementations designed to align with the visual traces.</p></article>
+    </section>
+
+    <section class="content hidden" id="screen-applications">
+      <div class="hero"><div><div class="eyebrow">Algorithms in the wild</div><h1>Applications: match the method to the workload.</h1><p>Sorting and searching are not isolated classroom tricks. They are the control moves behind indexes, rankings, logs, interfaces, and data pipelines.</p></div><div class="hero-actions"><button class="primary" data-jump="activity">Open group challenge ✦</button></div></div>
+      <div class="page-grid"><article class="panel wide-card"><span class="tag">Design lens</span><h2>Start with the operation that dominates.</h2><p>Ask what the system does repeatedly: retrieve one record, rank everything, preserve equal-key order, or process a stream that is almost sorted. The input shape and the cost of preparation should drive the algorithm choice.</p><div class="choice-board" style="margin-top:14px"><div class="choice-item"><h3>Scenario: live leaderboard</h3><p>Scores arrive continuously; users ask for the current top results.</p><div class="chip-row"><span class="chip"><strong>Heap</strong> for top-k</span><span class="chip"><strong>Sort</strong> for snapshots</span></div></div><div class="choice-item"><h3>Scenario: archived index</h3><p>Records are searched many times after one expensive preparation step.</p><div class="chip-row"><span class="chip"><strong>Sort once</strong></span><span class="chip"><strong>Binary Search</strong> repeatedly</span></div></div></div></article><article class="panel wide-card"><span class="tag">Think like an engineer</span><h2>Three questions before coding</h2><ol><li>What must be fast: search, insertion, ranking, or a full reorder?</li><li>Is the data already ordered, nearly ordered, or arriving randomly?</li><li>Do equal keys need to keep their original order?</li></ol><div class="callout teal"><strong>Class prompt:</strong> choose one scenario below and defend an algorithm using one property of the data—not just a complexity label.</div></article></div>
+      <div class="page-grid"><article class="panel application-card"><span class="tag">Search engines and indexes</span><h3>Find the candidate set quickly</h3><p>An index organizes keys so a lookup can avoid scanning every record. Once the ordering invariant is true, binary-search-style narrowing can discard large portions of the search space.</p><div class="app-why">Why it matters: repeated queries repay the cost of preparation.</div></article><article class="panel application-card"><span class="tag">Databases and data pipelines</span><h3>Sort records for joins and reports</h3><p>External merge sort is designed for data larger than memory: sort manageable runs, then merge them while reading sequentially from storage.</p><div class="app-why">Why it matters: sequential I/O is often friendlier than random I/O.</div></article><article class="panel application-card"><span class="tag">Telemetry and logs</span><h3>Exploit nearly sorted batches</h3><p>Small batches often arrive close to timestamp order. Insertion sort can be a practical choice because its work is proportional to how far items are out of place.</p><div class="app-why">Why it matters: the data’s shape changes the real cost.</div></article><article class="panel application-card"><span class="tag">Rankings and recommendations</span><h3>Keep the best few visible</h3><p>A heap can maintain a top-k set without fully sorting millions of candidates. If the entire ranking is needed, a full sort may be the clearer final step.</p><div class="app-why">Why it matters: top-k is a different problem from total ordering.</div></article><article class="panel application-card"><span class="tag">Contacts and rosters</span><h3>Choose linear or binary search</h3><p>For a small unsorted list, linear search is simple and honest. For a stable, repeatedly queried roster, sorting once can make later lookups much cheaper.</p><div class="app-why">Why it matters: simplicity can beat setup cost at small scale.</div></article><article class="panel application-card"><span class="tag">Stable multi-key records</span><h3>Preserve meaning while reordering</h3><p>Stable sorting keeps equal-key records in their earlier order. That lets a sequence of sorts express priorities such as “last name, then first name.”</p><div class="app-why">Why it matters: correctness includes record relationships, not only key order.</div></article></div>
+      <article class="panel wide-card" style="grid-column:1/-1"><h2>In-class application sprint</h2><p>Teams get one minute to choose a data structure or algorithm for each prompt: “show the five highest scores,” “find a timestamp in a sorted archive,” and “merge two already ordered feeds.” Then swap answers with another team and challenge one assumption.</p><div class="chip-row"><span class="chip"><strong>Top-k</strong> → heap</span><span class="chip"><strong>Ordered lookup</strong> → binary search</span><span class="chip"><strong>Ordered feeds</strong> → merge</span><span class="chip"><strong>Nearly sorted</strong> → insertion</span></div></article>
+    </section>
+
+    <section class="content hidden" id="screen-activity">
+      <div class="hero"><div><div class="eyebrow">Group activity • system design</div><h1>Pyraminx solver studio.</h1><p>Design a small, testable system for a Pyraminx: represent state, apply moves, detect stage progress, and debug a transition. The animation gives you a shared vocabulary for the conversation.</p></div><div class="hero-actions"><button class="secondary" id="pyraResetBtn">Reset activity</button><button class="primary" id="pyraPlayTop">Play stages ▶</button></div></div>
+      <article class="panel uml-card" id="pyraUml"><span class="tag">System design • UML first</span><h2>Four stages, four focused solver classes</h2><p>Use this model before writing move logic. The coordinator owns the stage order; each stage class owns one invariant; the state object is the only object allowed to apply a move.</p><div class="uml-wrap"><svg class="uml-svg" viewBox="0 0 1000 340" role="img" aria-label="UML class relations for the Pyraminx solver"><defs><marker id="umlArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#087b7b"></path></marker></defs><g><rect class="uml-box core" x="380" y="18" width="240" height="70" rx="10"></rect><text class="uml-title" x="500" y="43" text-anchor="middle">PyraminxSolver</text><line class="uml-line" x1="380" y1="51" x2="620" y2="51"></line><text class="uml-label" x="395" y="70">solve()</text><text class="uml-label" x="485" y="70">runStage()</text><text class="uml-label" x="565" y="70">log()</text></g><g><rect class="uml-box state" x="34" y="18" width="236" height="70" rx="10"></rect><text class="uml-title" x="152" y="43" text-anchor="middle">PyraminxState</text><line class="uml-line" x1="34" y1="51" x2="270" y2="51"></line><text class="uml-label" x="48" y="70">tips • axial • edges</text><text class="uml-label" x="178" y="70">apply(Move)</text></g><g><rect class="uml-box move" x="730" y="18" width="236" height="70" rx="10"></rect><text class="uml-title" x="848" y="43" text-anchor="middle">Move</text><line class="uml-line" x1="730" y1="51" x2="966" y2="51"></line><text class="uml-label" x="748" y="70">R, L, U, B</text><text class="uml-label" x="850" y="70">prime turns</text></g><g><rect class="uml-box" x="22" y="157" width="205" height="72" rx="10"></rect><text class="uml-title" x="124" y="182" text-anchor="middle">TipSolver</text><line class="uml-line" x1="22" y1="190" x2="227" y2="190"></line><text class="uml-label" x="37" y="210">correctTips()</text><text class="uml-label" x="143" y="210">isComplete()</text></g><g><rect class="uml-box" x="267" y="157" width="205" height="72" rx="10"></rect><text class="uml-title" x="369" y="182" text-anchor="middle">CornerSolver</text><line class="uml-line" x1="267" y1="190" x2="472" y2="190"></line><text class="uml-label" x="282" y="210">positionCorners()</text></g><g><rect class="uml-box" x="512" y="157" width="205" height="72" rx="10"></rect><text class="uml-title" x="614" y="182" text-anchor="middle">EdgeSolver</text><line class="uml-line" x1="512" y1="190" x2="717" y2="190"></line><text class="uml-label" x="527" y="210">insertEdges()</text></g><g><rect class="uml-box" x="757" y="157" width="205" height="72" rx="10"></rect><text class="uml-title" x="859" y="182" text-anchor="middle">LastLayerSolver</text><line class="uml-line" x1="757" y1="190" x2="962" y2="190"></line><text class="uml-label" x="772" y="210">solveLastLayer()</text></g><g><rect class="uml-box" x="380" y="265" width="240" height="55" rx="10"></rect><text class="uml-title" x="500" y="288" text-anchor="middle">SolveStep</text><text class="uml-label" x="500" y="307" text-anchor="middle">name • invariant • javaLine</text></g><path class="uml-rel" d="M380 53 H270"></path><text class="uml-label" x="290" y="43">uses</text><path class="uml-rel" d="M620 53 H730"></path><text class="uml-label" x="650" y="43">applies</text><path class="uml-rel" d="M440 88 L125 157"></path><path class="uml-rel" d="M475 88 L365 157"></path><path class="uml-rel" d="M525 88 L615 157"></path><path class="uml-rel" d="M560 88 L860 157"></path><text class="uml-label" x="288" y="119">composes four stage solvers</text><path class="uml-rel uml-dash" d="M152 88 V128 H860 V157"></path><text class="uml-label" x="690" y="124">reads / updates state</text><path class="uml-rel uml-dash" d="M124 229 L420 265"></path><path class="uml-rel uml-dash" d="M369 229 L465 265"></path><path class="uml-rel uml-dash" d="M614 229 L535 265"></path><path class="uml-rel uml-dash" d="M859 229 L580 265"></path><text class="uml-label" x="650" y="252">records</text></svg></div><div class="uml-note"><strong>Design rule:</strong> stage classes may ask the state questions and request moves, but they do not reach into another stage's internal data. That separation makes each invariant testable.</div><div class="uml-code-grid"><div class="uml-code-card"><h3>Shared vocabulary</h3><pre>enum Move { R, R_PRIME, L, L_PRIME, U, U_PRIME, B, B_PRIME }\n\nrecord SolveStep(String name,\n                 String invariant,\n                 int javaLine) {}\n\nfinal class PyraminxState {\n    private final String[] tips = new String[4];\n    private final String[] axial = new String[4];\n    private final String[] edges = new String[6];\n\n    void apply(Move move) { /* TODO */ }\n    boolean isSolved() { /* TODO */ return false; }\n}</pre></div><div class="uml-code-card"><h3>Stage classes</h3><pre>interface StageSolver {\n    boolean isComplete(PyraminxState state);\n    SolveStep next(PyraminxState state);\n}\n\nfinal class TipSolver implements StageSolver {\n    public boolean isComplete(PyraminxState s) { /* TODO */ return false; }\n    public SolveStep next(PyraminxState s) { /* TODO */ return null; }\n}\n\nfinal class CornerSolver implements StageSolver { /* TODO */ }\nfinal class EdgeSolver implements StageSolver { /* TODO */ }\nfinal class LastLayerSolver implements StageSolver { /* TODO */ }</pre></div></div></article>
++      <article class="panel codealong-card" id="codeAlong"><span class="tag">Instructor code-along • complete runnable model</span><h2>Build → break → repair</h2><p>Use the file buttons to move through the implementation. Run the tests before fixing anything, let students predict the failure, then repair one bug at a time. The Pyraminx portion is an executable teaching model of the four-stage architecture; it logs moves and invariants rather than modeling every competition-level sticker permutation.</p><div class="codealong-stepbar"><div class="codealong-step active"><strong>1 · Predict</strong>Read the highlighted method and identify the invariant.</div><div class="codealong-step"><strong>2 · Run</strong>Use JUnit to expose the failing behavior.</div><div class="codealong-step"><strong>3 · Trace</strong>Compare the expected and actual state transition.</div><div class="codealong-step"><strong>4 · Repair</strong>Change one line, then rerun all tests.</div></div><div class="codealong-main"><div class="codealong-files"><button class="code-file-btn active" data-code-file="sorting">SortingAlgorithms.java<small>four sorting methods • BUG 1</small></button><button class="code-file-btn" data-code-file="searching">SearchingAlgorithms.java<small>linear + binary search</small></button><button class="code-file-btn" data-code-file="pyraminx">PyraminxSolver.java<small>four stage classes • BUGS 2–3</small></button><button class="code-file-btn" data-code-file="main">Main.java<small>input arrays + trace runner</small></button><button class="code-file-btn" data-code-file="tests">AlgorithmTest.java<small>JUnit 5 failure detectors</small></button></div><div class="codealong-viewer"><div class="codealong-filetop"><span id="codeAlongFileName">SortingAlgorithms.java</span><span class="codealong-badge" id="codeAlongBadge">BUG 1 · insertion boundary</span></div><pre class="codealong-pre" id="codeAlongDisplay"></pre><div class="codealong-note" id="codeAlongNote"><strong>Pause and ask:</strong> What happens when the smallest value belongs at index 0? Which comparison must still be allowed?</div></div></div><div class="codealong-grid"><div class="codealong-panel"><h3>Suggested instructor rhythm</h3><ol><li>Open <code>Main.java</code> and predict each array after sorting.</li><li>Run <code>AlgorithmTest.java</code>; do not reveal the fix immediately.</li><li>Use the failing assertion to locate the boundary or inverse move.</li><li>Repair exactly one bug and rerun the entire suite.</li></ol></div><div class="codealong-panel"><h3>Intentional bugs to resolve</h3><span class="bug-chip">BUG 1 · j &gt; 0</span><span class="bug-chip">BUG 2 · L′ inverse</span><span class="bug-chip">BUG 3 · right insertion</span><p>Ask students to name the violated invariant before editing: sorted prefix, reversible move, or tutorial sequence.</p></div></div><script type="text/plain" id="code-file-sorting">import java.util.Arrays;
+
+public final class SortingAlgorithms {
+    private SortingAlgorithms() { }
+
+    public static void bubbleSort(int[] values) {
+        for (int pass = 0; pass &lt; values.length - 1; pass++) {
+            boolean swapped = false;
+            for (int i = 0; i &lt; values.length - pass - 1; i++) {
+                if (values[i] &gt; values[i + 1]) {
+                    swap(values, i, i + 1);
+                    swapped = true;
+                }
+            }
+            if (!swapped) {
+                return;
+            }
+        }
+    }
+
+    public static void insertionSort(int[] values) {
+        for (int i = 1; i &lt; values.length; i++) {
+            int key = values[i];
+            int j = i - 1;
+
+            // BUG 1: should be j &gt;= 0.
+            while (j &gt; 0 &amp;&amp; values[j] &gt; key) {
+                values[j + 1] = values[j];
+                j--;
+            }
+            values[j + 1] = key;
+        }
+    }
+
+    public static void selectionSort(int[] values) {
+        for (int start = 0; start &lt; values.length - 1; start++) {
+            int smallest = start;
+            for (int i = start + 1; i &lt; values.length; i++) {
+                if (values[i] &lt; values[smallest]) {
+                    smallest = i;
+                }
+            }
+            swap(values, start, smallest);
+        }
+    }
+
+    public static void mergeSort(int[] values) {
+        if (values.length &lt; 2) {
+            return;
+        }
+        int middle = values.length / 2;
+        int[] left = Arrays.copyOfRange(values, 0, middle);
+        int[] right = Arrays.copyOfRange(values, middle, values.length);
+        mergeSort(left);
+        mergeSort(right);
+        merge(values, left, right);
+    }
+
+    private static void merge(int[] values, int[] left, int[] right) {
+        int i = 0, j = 0, k = 0;
+        while (i &lt; left.length &amp;&amp; j &lt; right.length) {
+            values[k++] = left[i] &lt;= right[j] ? left[i++] : right[j++];
+        }
+        while (i &lt; left.length) values[k++] = left[i++];
+        while (j &lt; right.length) values[k++] = right[j++];
+    }
+
+    private static void swap(int[] values, int i, int j) {
+        int temporary = values[i];
+        values[i] = values[j];
+        values[j] = temporary;
+    }
+}</script><script type="text/plain" id="code-file-searching">public final class SearchingAlgorithms {
+    private SearchingAlgorithms() { }
+
+    public static int linearSearch(int[] values, int target) {
+        for (int i = 0; i &lt; values.length; i++) {
+            if (values[i] == target) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    public static int binarySearch(int[] sortedValues, int target) {
+        int low = 0;
+        int high = sortedValues.length - 1;
+
+        while (low &lt;= high) {
+            int middle = low + (high - low) / 2;
+            if (sortedValues[middle] == target) {
+                return middle;
+            }
+            if (sortedValues[middle] &lt; target) {
+                low = middle + 1;
+            } else {
+                high = middle - 1;
+            }
+        }
+        return -1;
+    }
+}</script><script type="text/plain" id="code-file-pyraminx">import java.util.ArrayList;
+import java.util.List;
+
+public final class PyraminxSolver {
+    public enum Move {
+        R, R_PRIME, L, L_PRIME, U, U_PRIME, B, B_PRIME;
+
+        public Move inverse() {
+            return switch (this) {
+                case R -&gt; R_PRIME;
+                case R_PRIME -&gt; R;
+                case L -&gt; L_PRIME;
+                case L_PRIME -&gt; L_PRIME; // BUG 2: should return L
+                case U -&gt; U_PRIME;
+                case U_PRIME -&gt; U;
+                case B -&gt; B_PRIME;
+                case B_PRIME -&gt; B;
+            };
+        }
+    }
+
+    public static final class PyraminxState {
+        private int completedStage;
+        private final List&lt;Move&gt; moves = new ArrayList&lt;&gt;();
+
+        public void apply(Move move) {
+            moves.add(move);
+        }
+
+        public void completeStage(int stageNumber) {
+            if (stageNumber != completedStage + 1) {
+                throw new IllegalArgumentException("Stages must be completed in order");
+            }
+            completedStage = stageNumber;
+        }
+
+        public int completedStage() {
+            return completedStage;
+        }
+
+        public boolean isComplete(int stageNumber) {
+            return completedStage &gt;= stageNumber;
+        }
+
+        public List&lt;Move&gt; moves() {
+            return List.copyOf(moves);
+        }
+    }
+
+    public record SolveStep(String name, String invariant, int moveCount) { }
+
+    public interface StageSolver {
+        SolveStep solve(PyraminxState state);
+    }
+
+    public static final class TipSolver implements StageSolver {
+        @Override
+        public SolveStep solve(PyraminxState state) {
+            state.apply(Move.R);
+            state.completeStage(1);
+            return new SolveStep("Correct tips",
+                    "Each tip matches its adjacent axial section.",
+                    state.moves().size());
+        }
+    }
+
+    public static final class CornerSolver implements StageSolver {
+        @Override
+        public SolveStep solve(PyraminxState state) {
+            state.apply(Move.U);
+            state.completeStage(2);
+            return new SolveStep("Position corners",
+                    "The three chosen-color corner sections share one face.",
+                    state.moves().size());
+        }
+    }
+
+    public static final class EdgeSolver implements StageSolver {
+        @Override
+        public SolveStep solve(PyraminxState state) {
+            state.apply(Move.R_PRIME);
+            state.apply(Move.L);
+            state.apply(Move.R);
+            state.apply(Move.L); // BUG 3: should be L_PRIME
+            state.completeStage(3);
+            return new SolveStep("Insert edges",
+                    "The solved first layer remains solved after insertion.",
+                    state.moves().size());
+        }
+    }
+
+    public static final class LastLayerSolver implements StageSolver {
+        @Override
+        public SolveStep solve(PyraminxState state) {
+            state.apply(Move.R);
+            state.apply(Move.U);
+            state.apply(Move.R_PRIME);
+            state.apply(Move.U);
+            state.apply(Move.R);
+            state.apply(Move.U);
+            state.apply(Move.R_PRIME);
+            state.completeStage(4);
+            return new SolveStep("Last layer",
+                    "All remaining edges are positioned and oriented.",
+                    state.moves().size());
+        }
+    }
+
+    private final List&lt;StageSolver&gt; stages = List.of(
+            new TipSolver(), new CornerSolver(),
+            new EdgeSolver(), new LastLayerSolver());
+
+    public List&lt;SolveStep&gt; solve(PyraminxState state) {
+        List&lt;SolveStep&gt; trace = new ArrayList&lt;&gt;();
+        for (StageSolver stage : stages) {
+            trace.add(stage.solve(state));
+        }
+        return trace;
+    }
+}</script><script type="text/plain" id="code-file-main">import java.util.Arrays;
+
+public class Main {
+    public static void main(String[] args) {
+        int[] bubbleArray = {7, 3, 5, 1, 6, 2, 4};
+        int[] insertionArray = {9, 2, 8, 1, 5};
+        int[] selectionArray = {11, 4, 9, 2, 7};
+        int[] mergeArray = {12, 4, 9, 1, 7, 3};
+        int[] searchArray = {1, 3, 5, 7, 9, 11, 13, 15};
+
+        SortingAlgorithms.bubbleSort(bubbleArray);
+        SortingAlgorithms.insertionSort(insertionArray);
+        SortingAlgorithms.selectionSort(selectionArray);
+        SortingAlgorithms.mergeSort(mergeArray);
+
+        System.out.println("bubble:    " + Arrays.toString(bubbleArray));
+        System.out.println("insertion: " + Arrays.toString(insertionArray));
+        System.out.println("selection: " + Arrays.toString(selectionArray));
+        System.out.println("merge:     " + Arrays.toString(mergeArray));
+        System.out.println("index of 11: "
+                + SearchingAlgorithms.binarySearch(searchArray, 11));
+
+        PyraminxSolver.PyraminxState state =
+                new PyraminxSolver.PyraminxState();
+        PyraminxSolver solver = new PyraminxSolver();
+        for (PyraminxSolver.SolveStep step : solver.solve(state)) {
+            System.out.println(step.name() + " | "
+                    + step.invariant() + " | moves=" + step.moveCount());
+        }
+    }
+}</script><script type="text/plain" id="code-file-tests">import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class AlgorithmTest {
+    @Test
+    void insertionSort_canPlaceSmallestValueAtIndexZero() {
+        int[] values = {2, 1};
+        SortingAlgorithms.insertionSort(values);
+        assertArrayEquals(new int[] {1, 2}, values);
+    }
+
+    @Test
+    void everyMove_hasItsInverse() {
+        assertEquals(PyraminxSolver.Move.L,
+                PyraminxSolver.Move.L_PRIME.inverse());
+    }
+
+    @Test
+    void rightEdgeInsertion_endsWithInverseMove() {
+        PyraminxSolver.PyraminxState state =
+                new PyraminxSolver.PyraminxState();
+        new PyraminxSolver().solve(state);
+
+        List&lt;PyraminxSolver.Move&gt; moves = state.moves();
+        assertEquals(PyraminxSolver.Move.L_PRIME, moves.get(5));
+    }
+
+    @Test
+    void solverCompletesStagesInOrder() {
+        PyraminxSolver.PyraminxState state =
+                new PyraminxSolver.PyraminxState();
+        new PyraminxSolver().solve(state);
+        assertEquals(4, state.completedStage());
+    }
+}</script></article>
+       <article class="panel wide-card" style="grid-column:1/-1"><span class="tag">Mission briefing</span><h2>Build a solver you can explain</h2><p>Work in teams of four or five. You are not being graded on memorizing a move sequence. You are being graded on whether your model makes each move explicit, each stage testable, and each bug observable.</p><div class="role-grid"><div class="role"><strong>State modeler</strong><span>Names pieces, faces, orientation, and solved-state checks.</span></div><div class="role"><strong>Move engineer</strong><span>Defines clockwise and counter-clockwise transitions.</span></div><div class="role"><strong>Stage designer</strong><span>Writes an invariant for each milestone.</span></div><div class="role"><strong>Debugger</strong><span>Reproduces a failing state and isolates one wrong line.</span></div><div class="role"><strong>Presenter</strong><span>Explains why the next move is safe.</span></div></div></article>
+      <div class="activity-grid">
+        <section class="pyraminx-lab"><div class="lab-head"><div><div class="lab-title">Pyraminx traversal • four-stage animation</div><div class="lab-sub">Pause after every state transition. Ask: what changed, and what should now be guaranteed?</div></div><div class="live"><i></i> GROUP TRACE</div></div><div class="pyra-stagebar"><button class="pyra-stagebtn active" data-pyra-stage="0">01 · Tips<small>align the four tips</small></button><button class="pyra-stagebtn" data-pyra-stage="1">02 · Centers<small>match axial colors</small></button><button class="pyra-stagebtn" data-pyra-stage="2">03 · Edges<small>insert the first layer</small></button><button class="pyra-stagebtn" data-pyra-stage="3">04 · Last layer<small>permute remaining edges</small></button></div><div class="pyra-visual stage-0" id="pyraVisual"><div class="pyra-caption" id="pyraCaption">Stage 1 · tip alignment</div><div class="pyra-status" id="pyraStatus">Start with the smallest independent pieces.</div><div class="pyra-shape"><div class="pyra-face face-back"></div><div class="pyra-face face-left"></div><div class="pyra-face face-right"></div><div class="pyra-face face-front"></div><div class="pyra-piece piece-top"></div><div class="pyra-piece piece-left"></div><div class="pyra-piece piece-right"></div><div class="pyra-piece piece-bottom"></div><div class="pyra-tip tip-top"></div><div class="pyra-tip tip-left"></div><div class="pyra-tip tip-right"></div><div class="pyra-tip tip-back"></div></div></div><div class="pyra-panel"><h3 id="pyraStageTitle">Stage 1 · Align tips</h3><p id="pyraStageDescription">Treat each tip as a local subproblem. A tip turn should change the tip state without pretending the whole puzzle has been solved.</p><div class="pyra-controls"><button class="control-button" id="pyraPrev">‹ Previous</button><button class="control-button gold" id="pyraPlay">▶ Play</button><button class="control-button" id="pyraNext">Next ›</button><button class="control-button" id="pyraPause">Ⅱ Pause</button></div><div class="timeline-row"><div class="timeline"><span id="pyraTimelineFill"></span></div><span class="counter" id="pyraCounter">1 / 4</span></div><div class="pyra-readout"><div class="metric"><small>Stage invariant</small><strong id="pyraInvariant">Each tip matches its adjacent center.</strong></div><div class="metric"><small>Move vocabulary</small><strong id="pyraMoveText">Tip turn</strong></div></div></div></section>
+        <article class="panel debug-card"><span class="tag">Analyze and debug</span><h2>Read the highlighted block as a state transition.</h2><p id="pyraCodePrompt">Find the smallest condition that makes this code unreliable. What input would expose the problem?</p><div class="code-label"><span>Java sketch • intentionally imperfect</span><span id="pyraCodePhase">tip-check</span></div><pre class="code-box" id="pyraCodeBox"></pre><div class="debug-prompt"><strong>Team question:</strong> <span id="pyraBugText">A single conditional turn may be insufficient if a tip needs two turns. What loop or bounded repeat expresses the real operation?</span></div><button class="secondary" id="pyraRevealFix" style="margin-top:10px">Reveal instructor fix</button><div class="fix-panel" id="pyraFixPanel"></div><h3>System design checklist</h3><ol><li>Define a state representation that can be copied for a test.</li><li>Make <code>apply(move)</code> deterministic and reversible with the inverse move.</li><li>Give each stage a boolean invariant and a small test state.</li><li>Log the before-state, move, after-state, and failed invariant.</li></ol></article>
+      </div>
+      <article class="panel wide-card" style="grid-column:1/-1"><span class="tag">Team deliverable</span><h2>Submit one design, one failing test, and one explanation.</h2><p>Sketch the classes and data flow, then annotate the selected snippet with the bug, the input that reveals it, and the corrected transition. Your final explanation should distinguish a representation error from a move-logic error.</p><div class="deliverables"><div><strong>1 · Model</strong>Faces, tips, centers, edges, and a solved predicate.</div><div><strong>2 · Trace</strong>Four stage invariants with one visible state change each.</div><div><strong>3 · Debug</strong>Bug report, reproducer, fix, and regression test.</div></div><div class="callout purple" style="margin-top:14px"><strong>Suggested extension:</strong> add a replay log so another team can step backward using inverse moves. The log is your evidence that the system is deterministic.</div><p class="source-note" style="margin-top:14px">Reference video: <a href="https://www.youtube.com/watch?v=sCJcd6FKWAc" target="_blank" rel="noreferrer">Pyraminx walkthrough</a>. The four-stage classroom structure follows the standard beginner decomposition: tips, centers/axial pieces, first-layer edges, and final edge permutation.</p></article>
+    </section>
+  </main>
+</div>
+<script>
+const SORT_CODE={
+bubble:["static void bubbleSort(int[] a) {","    for (int end = a.length - 1; end > 0; end--) {","        boolean swapped = false;","        for (int i = 0; i < end; i++) {","            if (a[i] > a[i + 1]) {","                swap(a, i, i + 1);","                swapped = true;","            }","        }","        if (!swapped) return;","    }","}"],
+selection:["static void selectionSort(int[] a) {","    for (int start = 0; start < a.length - 1; start++) {","        int min = start;","        for (int j = start + 1; j < a.length; j++) {","            if (a[j] < a[min]) min = j;","        }","        swap(a, start, min);","    }","}"],
+insertion:["static void insertionSort(int[] a) {","    for (int i = 1; i < a.length; i++) {","        int key = a[i];","        int j = i - 1;","        while (j >= 0 && a[j] > key) {","            a[j + 1] = a[j];","            j--;","        }","        a[j + 1] = key;","    }","}"],
+merge:["static void mergeSort(int[] a, int left, int right) {","    if (left >= right) return;","    int mid = left + (right - left) / 2;","    mergeSort(a, left, mid);","    mergeSort(a, mid + 1, right);","    merge(a, left, mid, right);","}"],
+quick:["static int partition(int[] a, int low, int high) {","    int pivot = a[high];","    int i = low;","    for (int j = low; j < high; j++) {","        if (a[j] <= pivot) swap(a, i++, j);","    }","    swap(a, i, high);","    return i;","}"],
+heap:["static void heapSort(int[] a) {","    for (int i = a.length / 2 - 1; i >= 0; i--)","        heapify(a, a.length, i);","    for (int end = a.length - 1; end > 0; end--) {","        swap(a, 0, end);","        heapify(a, end, 0);","    }","}","static void heapify(int[] a, int size, int root) {"]};
+const SEARCH_CODE={linear:["static int linearSearch(int[] a, int target) {","    for (int i = 0; i < a.length; i++) {","        if (a[i] == target) return i;","    }","    return -1;","}"],binary:["static int binarySearch(int[] a, int target) {","    int low = 0, high = a.length - 1;","    while (low <= high) {","        int mid = low + (high - low) / 2;","        if (a[mid] == target) return mid;","        if (a[mid] < target) low = mid + 1;","        else high = mid - 1;","    }","    return -1;","}"]};
+const SORT_META={bubble:{label:'Bubble Sort',complexity:'O(n²)',space:'O(1)',stable:'Stable'},selection:{label:'Selection Sort',complexity:'O(n²)',space:'O(1)',stable:'Unstable'},insertion:{label:'Insertion Sort',complexity:'O(n²)',space:'O(1)',stable:'Stable'},merge:{label:'Merge Sort',complexity:'O(n log n)',space:'O(n)',stable:'Stable'},quick:{label:'Quick Sort',complexity:'O(n log n) avg',space:'O(log n) avg',stable:'Unstable'},heap:{label:'Heap Sort',complexity:'O(n log n)',space:'O(1)',stable:'Unstable'}};
+const $=id=>document.getElementById(id);function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}function makeCode(id,lines,focus=[]){$(id).innerHTML=lines.map((line,i)=>`<span class="code-line ${focus.includes(i+1)?'focus':''}" data-number="${i+1}">${escapeHtml(line||' ')}</span>`).join('')}
+let sortState={algorithm:'bubble',values:[7,3,5,1,6,2,4],steps:[],step:0,playing:false,timer:null,comparisons:0,moves:0};let searchState={algorithm:'linear',values:[1,3,5,7,9,11,13,15],target:11,steps:[],step:0,playing:false,timer:null};
+function snap(a,active=[],sorted=[],note='',phase='',line=[],extra={}){return{values:[...a],active:[...active],sorted:[...sorted],note,phase,line,comparisons:extra.comparisons||0,moves:extra.moves||0,pivot:extra.pivot??null,range:extra.range||null}}
+function parseValues(id,fallback){const vals=$(id).value.split(',').map(x=>Number(x.trim())).filter(Number.isFinite).map(x=>Math.trunc(x));return vals.length?vals:fallback}
+function bubbleTrace(input){let a=[...input],s=[],sorted=[],comparisons=0,moves=0;for(let end=a.length-1;end>0;end--){let swapped=false;for(let i=0;i<end;i++){comparisons++;s.push(snap(a,[i,i+1],sorted,`Compare ${a[i]} and ${a[i+1]}.`,'compare',[4,5],{comparisons,moves}));if(a[i]>a[i+1]){[a[i],a[i+1]]=[a[i+1],a[i]];moves++;swapped=true;s.push(snap(a,[i,i+1],sorted,`Swap because ${a[i+1]} was larger than ${a[i]}.`,'swap',[5,6,7],{comparisons,moves}))}}sorted=[end,...sorted];s.push(snap(a,[],sorted,`Position ${end} is settled.`,'settled',[2],{comparisons,moves}));if(!swapped)break}return s.concat([snap(a,[],Array.from({length:a.length},(_,i)=>i),'Array sorted.','done',[11],{comparisons,moves})])}
+function selectionTrace(input){let a=[...input],s=[],sorted=[],comparisons=0,moves=0;for(let start=0;start<a.length-1;start++){let min=start;s.push(snap(a,[start],sorted,`Start at index ${start}; assume ${a[min]} is the minimum.`,'start',[2,3],{comparisons,moves}));for(let j=start+1;j<a.length;j++){comparisons++;s.push(snap(a,[min,j],sorted,`Compare current minimum ${a[min]} with ${a[j]}.`,'scan',[4,5],{comparisons,moves}));if(a[j]<a[min]){min=j;s.push(snap(a,[min],sorted,`New minimum is ${a[min]} at index ${min}.`,'minimum',[5],{comparisons,moves}))}}if(min!==start){[a[start],a[min]]=[a[min],a[start]];moves++;s.push(snap(a,[start,min],sorted,`Place minimum ${a[start]} at index ${start}.`,'swap',[7,8],{comparisons,moves}))}sorted.push(start);s.push(snap(a,[],sorted,`Prefix through index ${start} is settled.`,'settled',[2],{comparisons,moves}))}return s.concat([snap(a,[],Array.from({length:a.length},(_,i)=>i),'Array sorted.','done',[9],{comparisons,moves})])}
+function insertionTrace(input){let a=[...input],s=[],sorted=[0],comparisons=0,moves=0;for(let i=1;i<a.length;i++){const key=a[i];let j=i-1;s.push(snap(a,[i],sorted,`Select ${key} as the next key.`,'key',[2,3],{comparisons,moves}));while(j>=0){comparisons++;s.push(snap(a,[j,i],sorted,`Compare ${a[j]} with key ${key}.`,'compare',[4,5],{comparisons,moves}));if(a[j]<=key)break;a[j+1]=a[j];moves++;s.push(snap(a,[j,j+1],sorted,`Shift ${a[j]} one position to the right.`,'shift',[5,6],{comparisons,moves}));j--}a[j+1]=key;moves++;sorted=Array.from({length:i+1},(_,x)=>x);s.push(snap(a,[j+1],sorted,`Insert ${key} at index ${j+1}.`,'insert',[8,9],{comparisons,moves}))}return s.concat([snap(a,[],Array.from({length:a.length},(_,i)=>i),'Array sorted.','done',[11],{comparisons,moves})])}
+function mergeTrace(input){let a=[...input],s=[],comparisons=0,moves=0;function merge(l,m,r){let left=a.slice(l,m+1),right=a.slice(m+1,r+1),i=0,j=0,k=l;s.push(snap(a,Array.from({length:r-l+1},(_,x)=>l+x),[],`Merge ranges [${l}..${m}] and [${m+1}..${r}].`,'merge',[7],{comparisons,moves}));while(i<left.length&&j<right.length){comparisons++;s.push(snap(a,[l+i,m+1+j],[],`Compare ${left[i]} and ${right[j]}.`,'compare',[8,9],{comparisons,moves}));if(left[i]<=right[j])a[k++]=left[i++];else a[k++]=right[j++];moves++;s.push(snap(a,[k-1],[],`Write the smaller value into index ${k-1}.`,'write',[9,10],{comparisons,moves}))}while(i<left.length){a[k++]=left[i++];moves++;s.push(snap(a,[k-1],[],`Copy remaining left value into index ${k-1}.`,'copy',[11],{comparisons,moves}))}while(j<right.length){a[k++]=right[j++];moves++;s.push(snap(a,[k-1],[],`Copy remaining right value into index ${k-1}.`,'copy',[12],{comparisons,moves}))}}
+function divide(l,r){if(l>=r)return;const m=Math.floor((l+r)/2);s.push(snap(a,Array.from({length:r-l+1},(_,x)=>l+x),[],`Divide range [${l}..${r}] at midpoint ${m}.`,'divide',[2,3],{comparisons,moves}));divide(l,m);divide(m+1,r);merge(l,m,r)}divide(0,a.length-1);return s.concat([snap(a,[],Array.from({length:a.length},(_,i)=>i),'Array sorted.','done',[5,6],{comparisons,moves})])}
+function quickTrace(input){let a=[...input],s=[],comparisons=0,moves=0;function partition(low,high){const pivot=a[high];let i=low;s.push(snap(a,Array.from({length:high-low+1},(_,x)=>low+x),[],`Choose ${pivot} as pivot for [${low}..${high}].`,'pivot',[1,2],{comparisons,moves,pivot:high}));for(let j=low;j<high;j++){comparisons++;s.push(snap(a,[j,high],[],`Compare ${a[j]} with pivot ${pivot}.`,'compare',[4,5],{comparisons,moves,pivot:high}));if(a[j]<=pivot){if(i!==j){[a[i],a[j]]=[a[j],a[i]];moves++;s.push(snap(a,[i,j],[],`Move ${a[i]} into the pivot's left partition.`,'swap',[5,6],{comparisons,moves,pivot:high}))}i++}}[a[i],a[high]]=[a[high],a[i]];moves++;s.push(snap(a,[i],[],`Place pivot ${pivot} at final index ${i}.`,'pivot-set',[8,9],{comparisons,moves,pivot:i}));return i}function qs(l,r){if(l>=r)return;const p=partition(l,r);qs(l,p-1);qs(p+1,r)}qs(0,a.length-1);return s.concat([snap(a,[],Array.from({length:a.length},(_,i)=>i),'Array sorted.','done',[10],{comparisons,moves})])}
+function heapTrace(input){let a=[...input],s=[],comparisons=0,moves=0;function heapify(size,root){let largest=root,left=2*root+1,right=left+1;s.push(snap(a,[root,left,right].filter(x=>x<size),[],`Heapify root ${root} within active size ${size}.`,'heapify',[9,10],{comparisons,moves}));if(left<size){comparisons++;s.push(snap(a,[root,left],[],`Compare root ${a[root]} with left child ${a[left]}.`,'compare',[10,11],{comparisons,moves}));if(a[left]>a[largest])largest=left}if(right<size){comparisons++;s.push(snap(a,[largest,right],[],`Compare current largest ${a[largest]} with right child ${a[right]}.`,'compare',[11,12],{comparisons,moves}));if(a[right]>a[largest])largest=right}if(largest!==root){[a[root],a[largest]]=[a[largest],a[root]];moves++;s.push(snap(a,[root,largest],[],`Swap to restore the max-heap property.`,'swap',[13,14],{comparisons,moves}));heapify(size,largest)}}for(let i=Math.floor(a.length/2)-1;i>=0;i--)heapify(a.length,i);s.push(snap(a,[],[],`Max heap built. Extract the root repeatedly.`,'built',[1,2],{comparisons,moves}));for(let end=a.length-1;end>0;end--){[a[0],a[end]]=[a[end],a[0]];moves++;s.push(snap(a,[0,end],Array.from({length:a.length-end},(_,x)=>end+x),`Move maximum ${a[end]} to final index ${end}.`,'extract',[4,5],{comparisons,moves}));heapify(end,0)}return s.concat([snap(a,[],Array.from({length:a.length},(_,i)=>i),'Array sorted.','done',[7,8],{comparisons,moves})])}
+function buildSortTrace(){sortState.algorithm=$('sortAlgorithm').value;sortState.values=parseValues('sortInput',[7,3,5,1,6,2,4]);const f={bubble:bubbleTrace,selection:selectionTrace,insertion:insertionTrace,merge:mergeTrace,quick:quickTrace,heap:heapTrace}[sortState.algorithm];sortState.steps=f(sortState.values);sortState.step=0;sortState.comparisons=0;sortState.moves=0;renderSort()}
+function renderSort(){const s=sortState.steps[sortState.step]||snap(sortState.values,[],[],'Build a trace to begin.','waiting');const meta=SORT_META[sortState.algorithm];const vals=s.values;const max=Math.max(...vals.map(Math.abs),1);$('sortArray').innerHTML=vals.map((v,i)=>`<div class="sort-cell ${s.active.includes(i)?'active ':''}${s.active.includes(i)&&s.phase==='compare'?'compare ':''}${s.sorted.includes(i)?'sorted ':''}${s.pivot===i?'pivot':''}"><small>${i}</small><div class="sort-bar" style="--height:${Math.max(26,Math.abs(v)/max*215)}px"></div><span>${v}</span></div>`).join('');$('sortCaption').textContent=`${meta.label} • ${s.phase||'trace'}`;$('sortStatus').textContent=s.note;$('sortInvariant').textContent=sortInvariant(sortState.algorithm,s);$('sortTimelineFill').style.width=(sortState.steps.length?sortState.step/(sortState.steps.length-1)*100:0)+'%';$('sortStepCounter').textContent=`${sortState.steps.length?sortState.step+1:0} / ${sortState.steps.length}`;$('metricSortAlgorithm').textContent=meta.label.replace(' Sort','');$('metricComparisons').textContent=s.comparisons;$('metricMoves').textContent=s.moves;$('metricSortComplexity').textContent=meta.complexity;$('sortInspectorTitle').textContent=s.phase==='waiting'?'Ready to explore':`${meta.label} • ${s.phase}`;$('sortInspectorDescription').textContent=s.note;$('sortConcept').textContent=sortConcept(sortState.algorithm,s);$('sortCue').textContent=sortCue(sortState.algorithm,s);$('sortOperationNote').innerHTML=`<strong>Current state:</strong> ${escapeHtml(s.note)}`;$('sortCodePhase').textContent=s.phase;makeCode('sortCodeBox',SORT_CODE[sortState.algorithm],s.line||[]);$('progressBar').style.width=Math.max(20,Math.min(100,25+sortState.step/(Math.max(1,sortState.steps.length-1))*70))+'%'}
+function sortInvariant(a,s){if(s.phase==='done')return'Every position is settled.';if(a==='bubble')return s.sorted.length?`Indices ${s.sorted.join(', ')} are settled at the right edge.`:'The largest value seen in the pass moves right.';if(a==='selection')return s.sorted.length?`The selected prefix through index ${Math.max(...s.sorted)} is settled.`:'The current minimum will occupy the next prefix position.';if(a==='insertion')return'Everything before the current key is sorted.';if(a==='merge')return'Each merged range is sorted before it is used by a larger range.';if(a==='quick')return'The pivot is placed between values no larger and no smaller than it.';return'The active prefix is a max heap; the sorted suffix is final.'}
+function sortConcept(a,s){const c={bubble:'Adjacent comparisons exchange an inverted pair, pushing a large value toward the end.',selection:'The scan keeps track of the smallest value in the unsorted suffix.',insertion:'The key moves left until the sorted prefix can accept it.',merge:'Divide-and-conquer creates sorted subarrays, then the merge combines them.',quick:'Partitioning places the pivot where it belongs before recursive calls continue.',heap:'Heapify restores parent priority, then the maximum root moves to the sorted suffix.'};return c[a]}
+function sortCue(a,s){if(a==='bubble')return'What does the sorted suffix tell us after one full pass?';if(a==='selection')return'Why can the algorithm stop examining an index after placing the minimum there?';if(a==='insertion')return'Which values are shifted, and why is shifting preferable to repeated swapping here?';if(a==='merge')return'What makes each half safe to merge?';if(a==='quick')return'Which values are guaranteed to be on the correct side of the pivot?';return'Which child has the larger priority, and why must heapify compare both children?'}
+function stopSort(){if(sortState.timer)clearInterval(sortState.timer);sortState.timer=null;sortState.playing=false;$('sortPlayBtn').textContent='▶ Play';$('sortTopPlay').textContent='Play current trace ▶'}function advanceSort(d){if(!sortState.steps.length)return;sortState.step=Math.max(0,Math.min(sortState.steps.length-1,sortState.step+d));renderSort();if(sortState.step===sortState.steps.length-1)stopSort()}function playSort(){if(!sortState.steps.length)buildSortTrace();if(sortState.playing){stopSort();return}sortState.playing=true;$('sortPlayBtn').textContent='Ⅱ Pause';$('sortTopPlay').textContent='Ⅱ Pause';sortState.timer=setInterval(()=>{if(sortState.step>=sortState.steps.length-1){stopSort();return}advanceSort(1)},650)}function resetSort(){stopSort();$('sortInput').value='7, 3, 5, 1, 6, 2, 4';buildSortTrace()}
+function searchSnap(a,active=[],rejected=[],note='',phase='',line=[],range=null){return{values:[...a],active,rejected,note,phase,line,range,comparisons:0}}
+function linearTrace(a,target){const s=[];for(let i=0;i<a.length;i++){s.push(searchSnap(a,[i],i>0?Array.from({length:i},(_,x)=>x):[],`Compare index ${i}: ${a[i]} with target ${target}.`,'compare',[2,3]));if(a[i]===target){s.push(searchSnap(a,[i],[],`Found ${target} at index ${i}.`,'found',[3,4]));return s}}s.push(searchSnap(a,[],Array.from({length:a.length},(_,i)=>i),`Target ${target} is not in the array.`,'missing',[5]));return s}
+function binaryTrace(a,target){if(a.some((v,i)=>i&&a[i]<a[i-1]))return[searchSnap(a,[],[],`Binary Search requires sorted input. Sort the array first.`,'invalid',[1])];const s=[];let low=0,high=a.length-1;while(low<=high){const mid=Math.floor(low+(high-low)/2);s.push(searchSnap(a,[mid],Array.from({length:a.length},(_,i)=>i).filter(i=>i<low||i>high),`Check middle index ${mid}: ${a[mid]} against ${target}.`,'compare',[3,4,5],{low,high,mid}));if(a[mid]===target){s.push(searchSnap(a,[mid],[],`Found ${target} at index ${mid}.`,'found',[5,6],{low,high,mid}));return s}if(a[mid]<target)low=mid+1;else high=mid-1}return s.concat([searchSnap(a,[],Array.from({length:a.length},(_,i)=>i),`Target ${target} is not in the array.`,'missing',[8],{low,high})])}
+function buildSearchTrace(){searchState.algorithm=$('searchAlgorithm').value;searchState.values=parseValues('searchInput',[1,3,5,7,9,11,13,15]);searchState.target=Number($('searchTarget').value);searchState.steps=searchState.algorithm==='linear'?linearTrace(searchState.values,searchState.target):binaryTrace(searchState.values,searchState.target);searchState.step=0;renderSearch()}
+function renderSearch(){const s=searchState.steps[searchState.step]||searchSnap(searchState.values,[],[],'Build a search trace.','waiting');const invalid=s.phase==='invalid';$('searchArray').innerHTML=s.values.map((v,i)=>`<div class="sort-cell ${s.active.includes(i)?'active ':''}${s.active.includes(i)&&s.phase==='compare'?'compare ':''}${s.rejected.includes(i)?'sorted ':''}${s.phase==='found'&&s.active.includes(i)?'sorted':''}"><small>${i}</small><div class="sort-bar" style="--height:${Math.max(35,Math.min(210,28+v*10))}px"></div><span>${v}</span></div>`).join('');$('searchCaption').textContent=`${searchState.algorithm==='linear'?'Linear Search':'Binary Search'} • ${s.phase}`;$('searchStatus').textContent=s.note;$('searchInvariant').textContent=searchState.algorithm==='binary'&&!invalid?(s.range?`Active range: ${s.range.low} through ${s.range.high}.`:'The active range is shrinking.'):'The unexamined suffix remains possible.';$('searchTimelineFill').style.width=(searchState.steps.length?searchState.step/(searchState.steps.length-1)*100:0)+'%';$('searchStepCounter').textContent=`${searchState.steps.length?searchState.step+1:0} / ${searchState.steps.length}`;$('metricSearchAlgorithm').textContent=searchState.algorithm==='linear'?'Linear':'Binary';$('metricSearchTarget').textContent=searchState.target;$('metricSearchComparisons').textContent=searchState.step+1;$('metricSearchComplexity').textContent=searchState.algorithm==='linear'?'O(n)':'O(log n)';$('searchInspectorTitle').textContent=invalid?'Precondition not met':s.phase==='waiting'?'Ready to explore':`${searchState.algorithm==='linear'?'Linear':'Binary'} Search • ${s.phase}`;$('searchInspectorDescription').textContent=s.note;$('searchConcept').textContent=invalid?'Binary Search cannot justify discarding half of an unsorted array.':'The algorithm uses the current comparison to decide which values remain possible.';$('searchCue').textContent=searchState.algorithm==='binary'?'Which indices can be discarded after comparing with the middle?':'How many values would the algorithm inspect if the target were absent?';$('searchOperationNote').innerHTML=`<strong>Current state:</strong> ${escapeHtml(s.note)}`;$('searchCodePhase').textContent=s.phase;makeCode('searchCodeBox',SEARCH_CODE[searchState.algorithm],s.line||[])}
+function stopSearch(){if(searchState.timer)clearInterval(searchState.timer);searchState.timer=null;searchState.playing=false;$('searchPlayBtn').textContent='▶ Play';$('searchTopPlay').textContent='Play current trace ▶'}function advanceSearch(d){if(!searchState.steps.length)return;searchState.step=Math.max(0,Math.min(searchState.steps.length-1,searchState.step+d));renderSearch();if(searchState.step===searchState.steps.length-1)stopSearch()}function playSearch(){if(!searchState.steps.length)buildSearchTrace();if(searchState.playing){stopSearch();return}searchState.playing=true;$('searchPlayBtn').textContent='Ⅱ Pause';$('searchTopPlay').textContent='Ⅱ Pause';searchState.timer=setInterval(()=>{if(searchState.step>=searchState.steps.length-1){stopSearch();return}advanceSearch(1)},800)}function resetSearch(){stopSearch();$('searchInput').value='1, 3, 5, 7, 9, 11, 13, 15';$('searchTarget').value='11';buildSearchTrace()}
+const PYRA_STAGES=[
+  {short:'Tips',name:'Stage 1 · Align tips',caption:'Stage 1 · tip alignment',description:'Treat each tip as a local subproblem. A tip turn should change the tip state without pretending the whole puzzle has been solved.',status:'Start with the smallest independent pieces.',invariant:'Each tip matches its adjacent center.',move:'Tip turn',phase:'tip-check',prompt:'Find the smallest condition that makes this code unreliable. What input would expose the problem?',bug:'A single conditional turn may be insufficient if a tip needs two turns. What loop or bounded repeat expresses the real operation?',fix:'Fix: repeat the local turn only while the tip does not match, and test that every turn changes the state toward the condition.',focus:[3,4],code:['void alignTip(PyraminxState state, Tip tip) {','    if (!tip.matchesCenter()) {','        tip.rotateClockwise();','    }','}']},
+  {short:'Centers',name:'Stage 2 · Match centers',caption:'Stage 2 · center alignment',description:'Once tips are oriented, rotate the axial sections until each center color agrees with its reference face. Keep this check separate from edge checks.',status:'The center colors establish the frame for later moves.',invariant:'All four axial center sections agree with their face labels.',move:'Axial rotation',phase:'center-check',prompt:'Which state check is missing? A solver that skips one face can report success too early.',bug:'The predicate checks only three faces. A fourth center can still be wrong while the method returns true.',fix:'Fix: enumerate every face in one source of truth, then test the predicate with a solved and an almost-solved state.',focus:[2,3,4,5],code:['boolean centersSolved(PyraminxState s) {','    return s.center(UP) == s.reference(UP)','        && s.center(LEFT) == s.reference(LEFT)','        && s.center(RIGHT) == s.reference(RIGHT);','    // TODO: check the BACK face too','}']},
+  {short:'Edges',name:'Stage 3 · Insert first-layer edges',caption:'Stage 3 · first-layer edge insertion',description:'Use the target edge’s position to choose a controlled sequence. The important design idea is a reversible move API: every move has an inverse and can be logged.',status:'Insert one edge while preserving the solved centers.',invariant:'The solved first-layer edges stay solved after each insertion.',move:'R F R′ F′ or mirror',phase:'edge-insert',prompt:'Trace the four moves. Which line breaks reversibility if the prime move is copied incorrectly?',bug:'The final inverse is accidentally written as another clockwise move, so the sequence no longer undoes its setup.',fix:'Fix: represent clockwise and counter-clockwise turns as distinct enum values, and add a test that a move followed by its inverse restores the exact state.',focus:[4,5,6,7,8],code:['void insertEdge(PyraminxState s, Edge e) {','    if (e.isToRightOfTarget()) {','        apply(s, Move.R);','        apply(s, Move.F);','        apply(s, Move.R_PRIME);','        apply(s, Move.F); // BUG: should be F_PRIME','    }','}']},
+  {short:'Last layer',name:'Stage 4 · Permute the last edges',caption:'Stage 4 · last-layer permutation',description:'The remaining edges are a constrained permutation problem. Termination must be visible: each pass should either solve the layer or make a measured, testable change.',status:'Close the loop with a solved-state test and a bounded trace.',invariant:'The final edge permutation is solved; no hidden infinite loop.',move:'Logged edge sequence',phase:'last-layer',prompt:'What protects the loop? Identify the progress signal and the failure mode if a move does not change state.',bug:'A while-loop can run forever when the chosen sequence does not alter the state or the solved predicate is wrong.',fix:'Fix: assert that each iteration changes the state, cap attempts during debugging, and report the state plus move log when the invariant fails.',focus:[2,3,4,5,6,7],code:['void finishLastLayer(PyraminxState s) {','    int attempts = 0;','    while (!s.lastLayerSolved()) {','        apply(s, Move.R);','        apply(s, Move.U_PRIME);','        apply(s, Move.R_PRIME);','        if (++attempts > 12) throw new IllegalStateException();','    }','}']}
+];
+Object.assign(PYRA_STAGES[0],{name:'Stage 1 · Correct the tips',caption:'Stage 1 · tip alignment',description:'Turn each of the four small tips independently until its colours continue the colour lines of the larger axial section directly beneath it.',status:'The four tips are independent; do not move a main layer yet.',invariant:'Every tip matches the axial section beneath it.',move:'Independent tip turn',bug:'One conditional turn is not enough when a tip needs two turns. What loop or bounded repeat expresses the real operation?',fix:'Fix: repeat the local tip turn while the tip does not match, and test that each tip turn leaves the other pieces unchanged.',focus:[2,3,4],code:['void correctTip(PyraminxState state, Tip tip) {','    if (!tip.matchesAxialSection()) {','        tip.rotateClockwise();','    }','}']});
+Object.assign(PYRA_STAGES[1],{short:'Corners',name:'Stage 2 · Position corner sections',caption:'Stage 2 · axial/corner positioning',description:'Choose one colour for the first layer. Rotate the larger corner sections until all three stickers of that colour share the bottom face, then turn the fourth corner section to match the surrounding colours.',status:'Build the framework for one face before inserting edges.',invariant:'The three chosen-colour corner stickers share one face; the fourth corner agrees with its neighbours.',move:'Main-layer turn: R, L, U, or B',phase:'corner-check',prompt:'Why is checking only one chosen colour insufficient? The fourth axial section must also agree with the surrounding colours.',bug:'The solver stops after placing the three chosen-colour corners and never aligns the fourth corner section.',fix:'Fix: separate the framework check into two predicates: three first-layer corners share the chosen face, and the fourth axial section matches all adjacent colours.',focus:[1,2,3,4,5],code:['boolean cornersPositioned(PyraminxState s) {','    boolean firstFace = s.corner(LEFT).has(YELLOW)','        && s.corner(RIGHT).has(YELLOW)','        && s.corner(BOTTOM).has(YELLOW);','    return firstFace && s.fourthCornerMatchesNeighbours();','}']});
+Object.assign(PYRA_STAGES[2],{short:'Edges',name:'Stage 3 · Insert first-layer edges',caption:'Stage 3 · first-layer edge insertion',description:'Find an upper-layer edge containing the chosen first-layer colour. Turn the upper layer until it sits above its target, then choose the right or left insertion. Repeat for all three first-layer edges.',status:'Insert one edge while preserving the solved corner framework.',invariant:'The solved first-layer edges remain solved after each insertion.',move:"Right: R' L R L' · Left: L R' L' R",prompt:'Compare the right and left cases. Which inverse move must be preserved so the insertion does not leave the edge flipped?',bug:'The last move of the right insertion is copied as Move.L instead of Move.L_PRIME, so the sequence is no longer the tutorial algorithm.',fix:'Fix: use distinct clockwise and counter-clockwise move values, then regression-test each insertion from a right-position and left-position setup.',focus:[2,3,4,5,6,7,8,9],code:['void insertRight(PyraminxState s) {','    apply(s, Move.R_PRIME);','    apply(s, Move.L);','    apply(s, Move.R);','    apply(s, Move.L); // BUG: should be L_PRIME','}','void insertLeft(PyraminxState s) {','    apply(s, Move.L);','    apply(s, Move.R_PRIME);','    apply(s, Move.L_PRIME);','    apply(s, Move.R);','}']});
+Object.assign(PYRA_STAGES[3],{short:'Last layer',name:'Stage 4 · Solve the final three edges',caption:'Stage 4 · last-layer edge solving',description:'Only three edges remain. First position them with the seven-move sequence; repeat if necessary. If the remaining case has two flipped edges, use the eight-move finishing sequence.',status:'The final layer is about edge position first, then orientation.',invariant:'All six edges are in the correct positions and orientations.',move:"Position: R U R' U R U R' · Flip: R' L R L' U L' U' L",prompt:'What evidence tells you to stop repeating the positioning sequence? How will your state model recognize the two-flipped-edge case?',bug:'The code repeats the positioning sequence without checking the resulting case, so it cannot choose the final two-edge flip algorithm.',fix:'Fix: inspect the state after each positioning sequence; if solved, stop. If exactly two last-layer edges are flipped, apply the dedicated finishing sequence.',focus:[2,3,4,5,6,7,8,9,10,11,12],code:['void solveLastLayer(PyraminxState s) {','    while (!s.solved() && !s.twoEdgesFlipped()) {','        applySequence(s, LAST_LAYER_POSITION);','    }','    if (s.twoEdgesFlipped()) {','        applySequence(s, FLIP_TWO_EDGES);','    }','}','// LAST_LAYER_POSITION: R U R\' U R U R\'','// FLIP_TWO_EDGES: R\' L R L\' U L\' U\' L']});
+const PYRA_SVG='<svg class="pyra-svg" viewBox="0 0 520 360" role="img" aria-label="Tetrahedral Pyraminx piece map"><polygon class="svg-face face-back" points="260,40 70,270 450,270"></polygon><polygon class="svg-face face-left" points="260,40 70,270 260,325"></polygon><polygon class="svg-face face-right" points="260,40 450,270 260,325"></polygon><polygon class="svg-face face-bottom" points="70,270 450,270 260,325"></polygon><g class="svg-edges"><line class="svg-edge edge-tl" x1="260" y1="40" x2="70" y2="270"></line><line class="svg-edge edge-tr" x1="260" y1="40" x2="450" y2="270"></line><line class="svg-edge edge-td" x1="260" y1="40" x2="260" y2="325"></line><line class="svg-edge edge-lr" x1="70" y1="270" x2="450" y2="270"></line><line class="svg-edge edge-ld" x1="70" y1="270" x2="260" y2="325"></line><line class="svg-edge edge-rd" x1="450" y1="270" x2="260" y2="325"></line></g><g class="svg-axials"><polygon class="svg-axial axial-top" points="260,78 279,94 260,110 241,94"></polygon><polygon class="svg-axial axial-left" points="124,251 143,264 124,278 105,264"></polygon><polygon class="svg-axial axial-right" points="396,251 415,264 396,278 377,264"></polygon><polygon class="svg-axial axial-bottom" points="260,286 279,300 260,314 241,300"></polygon></g><g class="svg-tips"><circle class="svg-tip tip-top" cx="260" cy="51" r="13"></circle><circle class="svg-tip tip-left" cx="88" cy="254" r="13"></circle><circle class="svg-tip tip-right" cx="432" cy="254" r="13"></circle><circle class="svg-tip tip-bottom" cx="260" cy="313" r="13"></circle></g><g class="svg-labels"><text x="260" y="22">top tip</text><text x="48" y="302">left tip</text><text x="420" y="302">right tip</text><text x="275" y="348">bottom tip</text></g></svg>';
+let pyraState={stage:0,playing:false,timer:null,revealed:false};
+function renderPyraStage(){const s=PYRA_STAGES[pyraState.stage];$('pyraVisual').className=`pyra-visual stage-${pyraState.stage}`;$('pyraCaption').textContent=s.caption;$('pyraStatus').textContent=s.status;$('pyraStageTitle').textContent=s.name;$('pyraStageDescription').textContent=s.description;$('pyraInvariant').textContent=s.invariant;$('pyraMoveText').textContent=s.move;$('pyraCodePhase').textContent=s.phase;$('pyraCodePrompt').textContent=s.prompt;$('pyraBugText').textContent=s.bug;$('pyraFixPanel').textContent=s.fix;$('pyraFixPanel').classList.toggle('revealed',pyraState.revealed);makeCode('pyraCodeBox',s.code,s.focus);$('pyraTimelineFill').style.width=(pyraState.stage/3*100)+'%';$('pyraCounter').textContent=`${pyraState.stage+1} / ${PYRA_STAGES.length}`;document.querySelectorAll('[data-pyra-stage]').forEach(b=>b.classList.toggle('active',Number(b.dataset.pyraStage)===pyraState.stage));$('progressBar').style.width=Math.max(30,pyraState.stage/3*100)+'%'}
+function renderPyraStage(){const s=PYRA_STAGES[pyraState.stage];const shape=document.querySelector('.pyra-shape');if(shape)shape.innerHTML=PYRA_SVG;const title=document.querySelector('.lab-title');const sub=document.querySelector('.lab-sub');if(title)title.textContent='Pyraminx tutorial map • four-stage animation';if(sub)sub.textContent='The schematic separates the 4 tips, 4 axial/corner sections, and 6 edges used by the written tutorial.';const labels=[['01 · Tips','match each small tip'],['02 · Corners','position axial pieces'],['03 · Edges','insert three first-layer edges'],['04 · Last layer','solve the final three edges']];document.querySelectorAll('[data-pyra-stage]').forEach((b,i)=>{b.innerHTML=`${labels[i][0]}<small>${labels[i][1]}</small>`;b.classList.toggle('active',i===pyraState.stage)});if(!document.getElementById('pyraLegend')){document.querySelector('.pyra-panel').insertAdjacentHTML('beforeend','<div class="pyra-legend" id="pyraLegend"><span><i class="legend-tip"></i>4 tips</span><span><i class="legend-axial"></i>4 axial sections</span><span><i class="legend-edge"></i>6 edges</span></div>')}$('pyraVisual').className=`pyra-visual stage-${pyraState.stage}`;$('pyraCaption').textContent=s.caption;$('pyraStatus').textContent=s.status;$('pyraStageTitle').textContent=s.name;$('pyraStageDescription').textContent=s.description;$('pyraInvariant').textContent=s.invariant;$('pyraMoveText').textContent=s.move;$('pyraCodePhase').textContent=s.phase;$('pyraCodePrompt').textContent=s.prompt;$('pyraBugText').textContent=s.bug;$('pyraFixPanel').textContent=s.fix;$('pyraFixPanel').classList.toggle('revealed',pyraState.revealed);makeCode('pyraCodeBox',s.code,s.focus);$('pyraTimelineFill').style.width=(pyraState.stage/3*100)+'%';$('pyraCounter').textContent=`${pyraState.stage+1} / ${PYRA_STAGES.length}`;$('progressBar').style.width=Math.max(30,pyraState.stage/3*100)+'%'}
+function stopPyra(){if(pyraState.timer)clearInterval(pyraState.timer);pyraState.timer=null;pyraState.playing=false;$('pyraPlay').textContent='▶ Play';$('pyraPlayTop').textContent='Play stages ▶'}
+function advancePyra(d){pyraState.stage=Math.max(0,Math.min(PYRA_STAGES.length-1,pyraState.stage+d));pyraState.revealed=false;renderPyraStage();if(pyraState.stage===PYRA_STAGES.length-1)stopPyra()}
+function playPyra(){if(pyraState.playing){stopPyra();return}pyraState.playing=true;$('pyraPlay').textContent='Ⅱ Pause';$('pyraPlayTop').textContent='Ⅱ Pause';pyraState.timer=setInterval(()=>{if(pyraState.stage>=PYRA_STAGES.length-1){stopPyra();return}advancePyra(1)},1800)}
+function resetPyra(){stopPyra();pyraState.stage=0;pyraState.revealed=false;renderPyraStage()}
+function switchScreen(name){document.querySelectorAll('.content').forEach(x=>x.classList.toggle('hidden',x.id!=='screen-'+name));document.querySelectorAll('.nav button[data-screen]').forEach(x=>x.classList.toggle('active',x.dataset.screen===name));$('crumb').textContent={overview:'Overview',sorting:'Sorting Console',searching:'Searching Console',comparison:'Compare Algorithms',java:'Java Reference',applications:'Applications',activity:'Activity Arena'}[name];window.scrollTo({top:0,behavior:'smooth'})}
+function resetAll(){stopSort();stopSearch();sortState={algorithm:'bubble',values:[7,3,5,1,6,2,4],steps:[],step:0,playing:false,timer:null,comparisons:0,moves:0};searchState={algorithm:'linear',values:[1,3,5,7,9,11,13,15],target:11,steps:[],step:0,playing:false,timer:null};$('sortAlgorithm').value='bubble';$('searchAlgorithm').value='linear';buildSortTrace();buildSearchTrace();switchScreen('overview')}
+document.querySelectorAll('.nav button[data-screen]').forEach(b=>b.addEventListener('click',()=>switchScreen(b.dataset.screen)));document.querySelectorAll('[data-jump]').forEach(b=>b.addEventListener('click',()=>switchScreen(b.dataset.jump)));document.querySelectorAll('.mode button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.mode button').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('app').classList.toggle('instructor',b.dataset.mode==='instructor')}));document.querySelectorAll('[data-pyra-stage]').forEach(b=>b.addEventListener('click',()=>{stopPyra();pyraState.stage=Number(b.dataset.pyraStage);pyraState.revealed=false;renderPyraStage()}));$('pyraPrev').addEventListener('click',()=>{stopPyra();advancePyra(-1)});$('pyraNext').addEventListener('click',()=>{stopPyra();advancePyra(1)});$('pyraPlay').addEventListener('click',playPyra);$('pyraPlayTop').addEventListener('click',playPyra);$('pyraPause').addEventListener('click',stopPyra);$('pyraResetBtn').addEventListener('click',resetPyra);$('pyraRevealFix').addEventListener('click',()=>{pyraState.revealed=!pyraState.revealed;$('pyraFixPanel').classList.toggle('revealed',pyraState.revealed)});$('sortBuildBtn').addEventListener('click',buildSortTrace);$('sortPlayBtn').addEventListener('click',playSort);$('sortTopPlay').addEventListener('click',playSort);$('sortNextBtn').addEventListener('click',()=>advanceSort(1));$('sortPrevBtn').addEventListener('click',()=>advanceSort(-1));$('sortResetBtn').addEventListener('click',resetSort);$('sortAlgorithm').addEventListener('change',buildSortTrace);$('loadSortSample').addEventListener('click',()=>{ $('sortAlgorithm').value='merge';$('sortInput').value='7, 3, 5, 1, 6, 2, 4';buildSortTrace()});$('searchBuildBtn').addEventListener('click',buildSearchTrace);$('searchPlayBtn').addEventListener('click',playSearch);$('searchTopPlay').addEventListener('click',playSearch);$('searchNextBtn').addEventListener('click',()=>advanceSearch(1));$('searchPrevBtn').addEventListener('click',()=>advanceSearch(-1));$('searchResetBtn').addEventListener('click',resetSearch);$('searchAlgorithm').addEventListener('change',buildSearchTrace);$('loadSearchSample').addEventListener('click',()=>{ $('searchAlgorithm').value='binary';$('searchInput').value='1, 3, 5, 7, 9, 11, 13, 15';$('searchTarget').value='11';buildSearchTrace()});$('resetAll').addEventListener('click',()=>{resetAll();resetPyra()});$('helpBtn').addEventListener('click',()=>alert('Choose an algorithm, build its trace, then use Next, Previous, or Play. Pause before a comparison and ask what the algorithm already knows. Instructor mode reveals additional teaching notes.'));
+buildSortTrace();buildSearchTrace();
+renderPyraStage();
+</script>
++<script>
+(function enhancePyraminxActivity(){
+  const baseRender = window.renderPyraStage;
+  const narration = [
+    {label:'Animation 1 / 4 · tips', text:'Only the four tip markers move. Read the highlighted conditional turn, then ask whether the local invariant is true.', code:'focused lines 2–4'},
+    {label:'Animation 2 / 4 · corner sections', text:'The three chosen-color corner sections establish the first face; the fourth section is checked against its neighbours.', code:'focused lines 1–5'},
+    {label:'Animation 3 / 4 · first-layer edges', text:'The edge marker enters from the right or left. The prime move is the reversible step to inspect carefully.', code:'focused lines 2–9'},
+    {label:'Animation 4 / 4 · last layer', text:'The remaining edges cycle, then the solver chooses whether it is solved or needs the two-edge flip sequence.', code:'focused lines 2–12'}
+  ];
+  pyraState.paused = false;
+  function renderEnhanced(){
+    baseRender();
+    const s = PYRA_STAGES[pyraState.stage];
+    const v = $('pyraVisual');
+    v.classList.toggle('is-paused', pyraState.paused);
+    let step = $('pyraActivityStep');
+    if(!step){
+      step = document.createElement('div');
+      step.id = 'pyraActivityStep';
+      step.className = 'pyra-activity-step';
+      v.appendChild(step);
+    }
+    const n = narration[pyraState.stage];
+    step.innerHTML = '<strong>'+n.label+'</strong> · '+n.text;
+    let sync = $('pyraCodeSync');
+    if(!sync){
+      sync = document.createElement('div');
+      sync.id = 'pyraCodeSync';
+      sync.className = 'pyra-code-sync';
+      $('pyraCodeBox').insertAdjacentElement('afterend', sync);
+    }
+    sync.innerHTML = '<strong>Animation ↔ Java:</strong> '+n.code+'. The highlighted lines are the state transition to explain before advancing.';
+  }
+  function haltTimer(){
+    if(pyraState.timer) clearInterval(pyraState.timer);
+    pyraState.timer = null;
+    pyraState.playing = false;
+    $('pyraPlay').textContent = '▶ Play';
+    $('pyraPlayTop').textContent = 'Play stages ▶';
+  }
+  function setStage(n){
+    haltTimer();
+    pyraState.stage = Math.max(0, Math.min(PYRA_STAGES.length-1, n));
+    pyraState.revealed = false;
+    pyraState.paused = false;
+    renderEnhanced();
+  }
+  function pause(){
+    haltTimer();
+    pyraState.paused = true;
+    renderEnhanced();
+  }
+  function play(){
+    if(pyraState.playing){ pause(); return; }
+    pyraState.paused = false;
+    pyraState.playing = true;
+    $('pyraPlay').textContent = 'Ⅱ Pause';
+    $('pyraPlayTop').textContent = 'Ⅱ Pause';
+    renderEnhanced();
+    pyraState.timer = setInterval(function(){
+      if(pyraState.stage >= PYRA_STAGES.length-1){ haltTimer(); return; }
+      pyraState.stage += 1;
+      pyraState.revealed = false;
+      renderEnhanced();
+      if(pyraState.stage === PYRA_STAGES.length-1) haltTimer();
+    }, 2200);
+  }
+  function reset(){
+    haltTimer();
+    pyraState.stage = 0;
+    pyraState.revealed = false;
+    pyraState.paused = false;
+    renderEnhanced();
+  }
+  function intercept(el, fn){
+    el.addEventListener('click', function(e){ e.preventDefault(); e.stopImmediatePropagation(); fn(); }, true);
+  }
+  document.querySelectorAll('[data-pyra-stage]').forEach(function(b){
+    intercept(b, function(){ setStage(Number(b.dataset.pyraStage)); });
+  });
+  intercept($('pyraPrev'), function(){ setStage(pyraState.stage-1); });
+  intercept($('pyraNext'), function(){ setStage(pyraState.stage+1); });
+  intercept($('pyraPlay'), play);
+  intercept($('pyraPlayTop'), play);
+  intercept($('pyraPause'), pause);
+  intercept($('pyraResetBtn'), reset);
+  document.querySelectorAll('.uml-code-card pre').forEach(function(pre){ pre.textContent = pre.textContent.replace(/\\n/g, '\n'); });
+  renderEnhanced();
+})();
+</script>
++<script>
+(function codeAlongTabs(){
+  const meta = {
+    sorting: {name:'SortingAlgorithms.java', badge:'BUG 1 · insertion boundary', note:'<strong>Pause and ask:</strong> What happens when the smallest value belongs at index 0? Which comparison must still be allowed?'},
+    searching: {name:'SearchingAlgorithms.java', badge:'Precondition check', note:'<strong>Pause and ask:</strong> Why is binary search only valid after the input is sorted?'},
+    pyraminx: {name:'PyraminxSolver.java', badge:'BUGS 2–3 · inverse + sequence', note:'<strong>Pause and ask:</strong> Which move should undo L_PRIME, and why does the right insertion need the inverse on its final step?'},
+    main: {name:'Main.java', badge:'Trace runner', note:'<strong>Pause and ask:</strong> Which array is the best counterexample for each sorting method? Predict before running.'},
+    tests: {name:'AlgorithmTest.java', badge:'JUnit 5 · expected failures', note:'<strong>Pause and ask:</strong> Read the assertion first. What invariant does each test protect?'}
+  };
+  const decode = text => text.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+  function show(key){
+    const item = meta[key];
+    document.querySelectorAll('[data-code-file]').forEach(button =>
+      button.classList.toggle('active', button.dataset.codeFile === key));
+    document.getElementById('codeAlongFileName').textContent = item.name;
+    document.getElementById('codeAlongBadge').textContent = item.badge;
+    document.getElementById('codeAlongDisplay').textContent =
+      decode(document.getElementById('code-file-'+key).textContent.trim());
+    document.getElementById('codeAlongNote').innerHTML = item.note;
+  }
+  document.querySelectorAll('[data-code-file]').forEach(button =>
+    button.addEventListener('click', () => show(button.dataset.codeFile)));
+  show('sorting');
+})();
+</script>
+<script src="../course.js"></script>
+<script src="../lab-shell.js" data-topic="sorting"></script>
+</body>
+</html>

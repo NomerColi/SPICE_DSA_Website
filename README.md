@@ -1,4 +1,14 @@
-# SPICE Review website
+# SPICE website (CS2400)
+
+One course site in the CS2400 labs' design (navy sidebar, teal and gold). Plain HTML/CSS/JS, no build step, hosted on Netlify (publish directory: the repo root).
+
+- `index.html` + `learn.js`: the course shell. Hash routes: `#/` home (topic cards, course progress), `#/topic/<id>` a topic guide (key ideas, costs, Java, pitfalls, then its lab and games, previous/next, mark done), `#/results` and `#/leaderboard` (the review pages, `app.js`).
+- `course.js`: the nine topics in teaching order with all their text, which lab and games each has, and progress. **Edit topics here**; the course pages and the labs both read it.
+- `labs/*.html`: the five CS2400 interactive labs, unchanged except two lines each that load `course.js` and `lab-shell.js` (`data-topic` = topic id). `lab-shell.js` turns the lab's logo into a link home and adds a Course group (home, the topic guide, its games) and previous/next topic links to the lab's sidebar.
+- `games/<Scene>/`: one WebGL build per activity, with no hub. Made in the SPICE_DSA Unity project with **Tools > SPICE > Activity Builds > Build every activity for the website**. They use decompression fallback, so Netlify needs no gzip headers.
+- Progress (labs opened, games started, topics marked done) is kept in the browser's localStorage (`spice-course-progress`): no cookies, no account, nothing sent anywhere.
+
+## Review
 
 Students type the 4-digit review code from the Haunted Cube's results screen, or the name they used in the Graph Cube, to see their pre and post tests: every question, their answer, the right answer and an explanation. A second tab shows the Haunted Cube leaderboard.
 

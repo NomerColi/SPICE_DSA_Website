@@ -1,0 +1,4 @@
+# macOS folder metadata
+.DS_Store
+# Local state of the Netlify command-line tool
+.netlify/

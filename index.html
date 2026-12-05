@@ -3,34 +3,65 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SPICE Review · CS2400</title>
-  <meta name="description" content="CS2400: review your SPICE pre and post tests and see the Haunted Cube leaderboard.">
+  <title>SPICE · CS2400 Data Structures</title>
+  <meta name="description" content="CS2400 data structures: topic guides, interactive labs, the SPICE games in your browser, and your pre and post test review.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="sky" aria-hidden="true"><div class="moon"></div></div>
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="#/"><div class="logo">S</div><div><strong>SPICE</strong><small>CS 2400 • Data structures</small></div></a>
+    <div><p class="label">Course</p><nav class="nav">
+      <a href="#/" data-route="home"><i>⌂</i>Home</a>
+    </nav></div>
+    <div><p class="label">Topics</p><nav class="nav" id="topic-nav"></nav></div>
+    <div><p class="label">Your work</p><nav class="nav">
+      <a href="#/results" data-route="results"><i>✓</i>My test results</a>
+      <a href="#/leaderboard" data-route="leaderboard"><i>★</i>Haunted Cube leaderboard</a>
+    </nav></div>
+    <div class="progress"><h4>Course progress</h4><p id="progress-text"></p><div class="bar"><span id="progress-bar"></span></div></div>
+  </aside>
 
-  <header>
-    <svg class="ghost" viewBox="0 0 64 72" aria-hidden="true">
-      <path d="M32 4C17 4 8 15 8 30v34l8-6 8 6 8-6 8 6 8-6 8 6V30C56 15 47 4 32 4z"/>
-      <circle cx="24" cy="30" r="4"/><circle cx="40" cy="30" r="4"/>
-    </svg>
-    <h1>SPICE Review</h1>
-    <p class="tagline">See how you did, and why the right answers are right.</p>
-  </header>
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb" id="crumb"></div>
+      <div class="badge" title="Kept in this browser's local storage. Nothing is sent anywhere.">Progress is saved in this browser</div>
+    </header>
 
-  <nav role="tablist" aria-label="Pages">
-    <button role="tab" id="tab-results" aria-controls="page-results" aria-selected="true">My results</button>
-    <button role="tab" id="tab-board" aria-controls="page-board" aria-selected="false">Haunted Cube leaderboard</button>
-  </nav>
+    <section class="content" id="page-home" hidden>
+      <div class="hero">
+        <div>
+          <div class="eyebrow">CS 2400 • Data structures and algorithms</div>
+          <h1>Learn it. See it. Play it.</h1>
+          <p>Nine topics in course order. Each has a short guide, an interactive lab, a SPICE game you can play in VR or in this browser, or a mix of these.</p>
+        </div>
+        <div class="hero-actions"><a class="primary" id="continue" href="#/topic/arrays">Start with arrays →</a></div>
+      </div>
+      <div class="panel card route">
+        <span class="tag">How each topic works</span>
+        <div class="steps">
+          <div class="step"><b>1. Read</b><p>Key ideas, what each operation costs, the Java, and the usual mistakes.</p></div>
+          <div class="step"><b>2. Try the lab</b><p>Animate the structure step by step and predict what happens next.</p></div>
+          <div class="step"><b>3. Play</b><p>A SPICE game puts the structure in your hands. In the browser, use a keyboard and mouse.</p></div>
+        </div>
+      </div>
+      <div class="topic-grid" id="topic-grid"></div>
+      <div class="panel card">
+        <h2>Played a SPICE game with a test?</h2>
+        <p>See every question, your answer, the right answer and why, under <a href="#/results">My test results</a>.</p>
+      </div>
+    </section>
 
-  <main>
-    <section id="page-results" role="tabpanel" aria-labelledby="tab-results">
-      <form id="lookup" class="card" autocomplete="off">
+    <section class="content" id="page-topic" hidden></section>
+
+    <section class="content" id="page-results" hidden>
+      <div class="hero"><div>
+        <div class="eyebrow">Your work</div>
+        <h1>My test results</h1>
+        <p>See how you did on a game's pre and post tests, and why the right answers are right.</p>
+      </div></div>
+      <form id="lookup" class="panel card" autocomplete="off">
         <fieldset class="games">
           <legend>Which game did you play?</legend>
           <label class="game"><input type="radio" name="game" value="haunted-cube" required> The Haunted Cube</label>
@@ -41,7 +72,7 @@
           <p class="hint" id="code-hint"></p>
           <div class="row">
             <input id="code" name="code" required aria-describedby="lookup-status">
-            <button type="submit">Show my answers</button>
+            <button type="submit" class="primary">Show my answers</button>
           </div>
         </div>
         <p id="lookup-status" class="status" role="status"></p>
@@ -49,9 +80,13 @@
       <div id="results"></div>
     </section>
 
-    <section id="page-board" role="tabpanel" aria-labelledby="tab-board" hidden>
-      <div class="card">
-        <p class="hint">Best run per group. Total = pre-test × 0.4 + post-test × 0.6; ties go to the faster run.</p>
+    <section class="content" id="page-board" hidden>
+      <div class="hero"><div>
+        <div class="eyebrow">Your work</div>
+        <h1>Haunted Cube leaderboard</h1>
+        <p>Best run per group. Total = pre-test × 0.4 + post-test × 0.6; ties go to the faster run.</p>
+      </div></div>
+      <div class="panel card">
         <p id="board-status" class="status" role="status"></p>
         <div class="table-wrap"><table id="board" hidden>
           <thead><tr><th>#</th><th>Group</th><th>Time</th><th>Pre-test</th><th>Post-test</th><th>Total</th></tr></thead>
@@ -59,9 +94,10 @@
         </table></div>
       </div>
     </section>
-  </main>
-
-  <footer>SPICE · Data structures in VR</footer>
-  <script src="app.js"></script>
+  </div>
+</div>
+<script src="course.js"></script>
+<script src="app.js"></script>
+<script src="learn.js"></script>
 </body>
 </html>
