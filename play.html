@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Play · SPICE CS 2400</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="play-page">
+  <header class="topbar">
+    <div class="play-nav">
+      <a class="secondary" id="back" href="index.html">← Back</a>
+      <div class="crumb" id="crumb"></div>
+    </div>
+    <a class="secondary" href="index.html">⌂ Course home</a>
+  </header>
+  <div class="play-layout">
+    <aside class="panel play-guide" id="guide"></aside>
+    <div class="play-stage">
+      <!-- The game is its own page (games/<Scene>/), shown here so the guide and the way back stay beside it. -->
+      <iframe id="game" title="Game" allow="fullscreen; autoplay; gamepad"></iframe>
+      <p class="hint">Click the game to start using the mouse and keyboard. Esc frees the mouse so you can use this page again. The game's full-screen button is under it.</p>
+    </div>
+  </div>
+<script src="course.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

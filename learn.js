@@ -2,7 +2,7 @@
 // Routes: #/  #/topic/<id>  #/results  #/leaderboard. Topic text comes from course.js (our own HTML, so innerHTML is fine).
 
 const html = (tag, cls, inner) => { const n = document.createElement(tag); if (cls) n.className = cls; n.innerHTML = inner; return n; };
-const gameUrl = (scene) => `games/${scene}/`;
+const gameUrl = (scene) => `play.html?game=${scene}`;
 const labUrl = (file) => `labs/${file}.html`;
 
 function chips(topic, progress) {

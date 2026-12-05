@@ -245,6 +245,144 @@ while (!queue.isEmpty()) {
   },
 ];
 
+// What the play page (play.html) shows beside each game: the problem the game is about and the words it uses.
+// Keyed by the game's scene name. "Full" is the whole game, starting in the hub.
+const GAME_GUIDES = {
+  Full: {
+    name: "The whole SPICE world",
+    problem: [
+      "This is the full game, as it runs in a VR headset. You start in the hub, a courtyard of portals. Walk up to a portal and press its Play button to enter that activity.",
+      "Every activity also has its own page in the course, next to the topic it teaches. Play it from there if you want the explanation beside the game.",
+    ],
+    terms: [
+      ["Hub", "The starting area. Each portal leads to one activity."],
+      ["Back to hub", "In the menu (Tab or M) of any activity. It takes you back to the portals."],
+    ],
+  },
+  Halloween: {
+    problem: [
+      "A kind ghost's Rubik's cube is haunted. Ghosts dive into its stickers and scramble it, and your group solves it again.",
+      "Then you find out how a program keeps the cube: as one 2D array, <code>int[6][9]</code>. Each row is a face and each cell is one sticker. A cell holds a number that stands for its colour. Turning a face only moves numbers from cell to cell.",
+      "It is a group game. You type your group number and answer a short test before and after.",
+    ],
+    terms: [
+      ["Array", "A fixed number of cells side by side. You reach any cell by its index in one step."],
+      ["Index", "The position of a cell, counting from 0."],
+      ["2D array", "An array of arrays. <code>cube[face][index]</code> picks a face, then a sticker on it."],
+      ["Facelet", "One coloured sticker. A face has 9, the cube has 54."],
+      ["Face order", "0 U (up), 1 R (right), 2 F (front), 3 D (down), 4 L (left), 5 B (back)."],
+    ],
+  },
+  ContainerWithMostWater: {
+    problem: [
+      "You get a row of vertical lines with different heights. Any two lines and the floor make a container. The water it holds is the distance between the two lines times the shorter line. Which pair holds the most?",
+      "The easy answer tries every pair with two nested loops: that is O(n²). The game then shows a faster way. Put one pointer at each end, and each step move the pointer at the shorter line inward. It finds the same answer in one pass: O(n).",
+      "Why move the shorter one? The water level is set by the shorter line. Moving the taller one in can only make the container narrower, never taller.",
+    ],
+    terms: [
+      ["Area", "width × the shorter height, where width = j − i."],
+      ["Brute force", "Trying every possibility. Simple and correct, but slow."],
+      ["Two pointers", "Two indexes that move through the same array, here from both ends toward each other."],
+      ["O(n) vs O(n²)", "One pass over the array, versus a pass for every element."],
+    ],
+  },
+  PointerPlayground: {
+    problem: [
+      "A linked list is a chain of nodes. Each node holds a value and a reference to the next node. Here the nodes float in front of you and the references are beams you can see.",
+      "Grab nodes and redirect their next pointers to insert, delete, reverse and merge lists, while the Java code changes with every move. You also compare putting an item at the front of a list with putting it at the front of an array.",
+      "Finish with three timed challenges: insert at an index, delete an index, and reverse the whole list.",
+    ],
+    terms: [
+      ["Node", "One element of the list: a value plus <code>next</code>."],
+      ["next", "The reference to the following node. The last node's next is <code>null</code>."],
+      ["Head", "The first node. The list is just a reference to it."],
+      ["Cycle", "When following next brings you back to a node you already passed, so the list never ends."],
+    ],
+  },
+  BracketTower: {
+    problem: [
+      "A stack is a pile: you add on top and take from the top. Here the stack is a tower of blocks.",
+      "First push token blocks to build the expression <code>1 + 2 * 3</code>. Then turn it into postfix (<code>1 2 3 * +</code>), the form a computer can evaluate left to right without brackets, using a helper stack for the operators. Last, replay every push and pop with a wheel and see each step as Java.",
+    ],
+    terms: [
+      ["Stack", "Last in, first out (LIFO): the last block added is the first one out."],
+      ["push / pop", "Add to the top / take from the top."],
+      ["Infix", "Operators between numbers, like <code>1 + 2</code>. What people write."],
+      ["Postfix", "Operators after their numbers, like <code>1 2 +</code>. No brackets needed."],
+    ],
+  },
+  FractalForge: {
+    problem: [
+      "A recursive method solves a problem by calling itself on a smaller version of the same problem, until it reaches a case it can answer directly.",
+      "Solve the Tower of Hanoi: move 3 disks to another peg, one at a time, never putting a bigger disk on a smaller one. The recursive calls appear on a call stack as you go. Then walk a hallway that branches like a recursion tree, and work out how deep the call stack gets for Fibonacci.",
+    ],
+    terms: [
+      ["Recursion", "A method that calls itself."],
+      ["Base case", "The small case answered directly, which stops the calls."],
+      ["Call stack", "The list of method calls still waiting to finish. The newest is on top."],
+      ["Tower of Hanoi", "With n disks it takes 2ⁿ − 1 moves: 7 for 3 disks."],
+    ],
+  },
+  SudokuSolver: {
+    problem: [
+      "Each row, column and 3×3 box of a Sudoku must hold the digits 1 to 9 once each.",
+      "The solver picks an empty cell and you place a digit that is still allowed. When a cell has no allowed digit left, it is a dead end: you backtrack to the latest choice and try its next digit. Each choice is one recursive call, shown on the call stack panel.",
+    ],
+    terms: [
+      ["Backtracking", "Try a choice, keep going, and undo it if it leads to a dead end."],
+      ["Constraint", "A rule a choice must follow, here no repeat in a row, column or box."],
+      ["Dead end", "A point where no choice is allowed, so an earlier choice was wrong."],
+      ["Stack frame", "One call on the call stack, here one cell and the digit being tried."],
+    ],
+  },
+  WordSearch: {
+    problem: [
+      "Find the daily word in a grid of letters. Start at a cell with the first letter, then step to a neighbour (up, down, left or right) with the next letter.",
+      "A cell can only be used once. When no unused neighbour has the next letter, backtrack: go back to the latest cell that still has another choice. This is depth-first search with backtracking.",
+    ],
+    terms: [
+      ["Grid", "A 2D array of letters, <code>board[i][j]</code>."],
+      ["Neighbour", "A cell directly up, down, left or right."],
+      ["Visited", "Cells already in the current path, which can't be reused."],
+      ["Depth-first search", "Go as far as possible along one path before trying another."],
+    ],
+  },
+  Pyraminx: {
+    problem: [
+      "A Pyraminx is a triangular puzzle with 4 faces of 6 stickers each (24 in all, leaving out the tips). Ghosts scramble it, and you solve it. Touch the kind ghost for a hint.",
+      "Then you build how the puzzle is stored: a hash table you write yourself. Each sticker's number is the key, its colour is the value, and <code>key % 6</code> picks one of 6 buckets. Last, you see how hashing solves the puzzle: every position is packed into one number and stored, so a hint is a single lookup.",
+    ],
+    terms: [
+      ["Hash table", "Stores key and value pairs, and finds a key without searching everything."],
+      ["Hash function", "Turns a key into a bucket number, here <code>key % 6</code>."],
+      ["Bucket", "One slot of the table. It can hold several pairs."],
+      ["Collision", "Two keys that land in the same bucket."],
+    ],
+  },
+  GraphCube: {
+    problem: [
+      "The Haunted Cube again, solved alone this time. But the cube is now stored as a graph instead of an array.",
+      "Each of the 54 stickers is a node. An edge joins two stickers that touch, so there are 108 edges. A turn of a face becomes a walk over the graph: colours pass along the stickers around the turning face.",
+    ],
+    terms: [
+      ["Graph", "A set of nodes and the edges that join them."],
+      ["Node (vertex)", "One item, here one sticker."],
+      ["Edge", "A link between two nodes, here two stickers that touch."],
+      ["Neighbour", "A node joined to another by an edge. Every sticker has 4."],
+    ],
+  },
+};
+
+// The controls in every game, in the browser.
+const GAME_CONTROLS = [
+  ["Click the game", "Locks the mouse so it turns your view. Esc frees it."],
+  ["W A S D", "Walk."],
+  ["Left click", "Press a button, or hold to grab and drag."],
+  ["Space", "Jump."],
+  ["Tab or M", "Open the menu: pause, restart, sound and mouse speed."],
+  ["[ and ]", "Mouse look slower and faster."],
+];
+
 const PROGRESS_KEY = "spice-course-progress";
 
 function loadProgress() {

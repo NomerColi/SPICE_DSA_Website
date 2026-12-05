@@ -27,10 +27,10 @@
   course.innerHTML = `<div class="label">Course</div><nav class="nav course-nav">
     ${link(home, "⌂", "Course home")}
     ${link(`${home}#/topic/${topic.id}`, topic.icon, `${topic.title} guide`)}
-    ${topic.games.map((g) => link(`../games/${g.scene}/`, "▶", `Play ${g.name}`)).join("")}
+    ${topic.games.map((g) => link(`../play.html?game=${g.scene}`, "▶", `Play ${g.name}`)).join("")}
   </nav>`;
   homeBrand.after(course);
-  course.querySelectorAll('a[href^="../games/"]').forEach((a) => a.addEventListener("click", () => markProgress(topic.id, "game")));
+  course.querySelectorAll('a[href^="../play.html"]').forEach((a) => a.addEventListener("click", () => markProgress(topic.id, "game")));
 
   const prev = COURSE[i - 1], next = COURSE[i + 1];
   const steps = document.createElement("div");

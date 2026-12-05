@@ -5,5 +5,5 @@
 [[headers]]
   for = "/*"
   [headers.values]
-    X-Frame-Options = "DENY"
+    X-Frame-Options = "SAMEORIGIN"  # the play page shows each game in a frame from this same site
     Referrer-Policy = "no-referrer"
