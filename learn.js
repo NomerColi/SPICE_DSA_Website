@@ -14,16 +14,31 @@ function chips(topic, progress) {
   return list.join("");
 }
 
-function renderSidebar(progress) {
-  $("topic-nav").replaceChildren(...COURSE.map((t) => {
-    const a = html("a", "", `<i>${t.icon}</i><span>${t.title}</span>${progress[t.id] && progress[t.id].done ? '<b class="tick">✓</b>' : ""}`);
+// A topic's parts: its lab (if any), its games (if any, one mark for all of them) and "marked done".
+function topicSteps(topic, progress) {
+  const p = progress[topic.id] || {};
+  const steps = [p.done];
+  if (topic.lab) steps.push(p.lab);
+  if (topic.games.length) steps.push(p.game);
+  return { done: steps.filter(Boolean).length, total: steps.length };
+}
+
+// The open topic also lists its lab and games under it, so what there is to do shows at a glance.
+function renderSidebar(progress, openTopicId) {
+  const sub = (href, icon, text) => Object.assign(html("a", "sub", `<i>${icon}</i><span>${text}</span>`), { href });
+  $("topic-nav").replaceChildren(...COURSE.flatMap((t) => {
+    const { done, total } = topicSteps(t, progress);
+    const meter = done === total ? '<b class="tick">✓</b>'
+      : `<b class="meter" title="${done} of ${total} done"><span style="width:${(done / total) * 100}%"></span></b>`;
+    const a = html("a", "", `<i>${t.icon}</i><span>${t.title}</span>${meter}`);
     a.href = `#/topic/${t.id}`;
     a.dataset.route = `topic/${t.id}`;
-    return a;
+    if (t.id !== openTopicId) return [a];
+    return [a,
+      ...(t.lab ? [sub(labUrl(t.lab.file), "◇", `Lab: ${t.lab.name}`)] : []),
+      ...t.games.map((g) => sub(gameUrl(g.scene), "▶", `Game: ${g.name}`))];
   }));
   const done = doneCount(progress);
-  $("progress-text").textContent = `${done} of ${COURSE.length} topics done.`;
-  $("progress-bar").style.width = `${(done / COURSE.length) * 100}%`;
   // Home's main button picks up at the first topic not marked done.
   const next = COURSE.find((t) => !(progress[t.id] && progress[t.id].done));
   $("continue").href = next ? `#/topic/${next.id}` : "#/topic/arrays";
@@ -95,9 +110,9 @@ const PAGES = ["page-home", "page-topic", "page-results", "page-board"];
 function route() {
   const path = location.hash.replace(/^#\/?/, "");
   const progress = loadProgress();
-  renderSidebar(progress);
-  let page = "page-home", crumb = "Home";
   const topic = path.startsWith("topic/") && COURSE.find((t) => `topic/${t.id}` === path);
+  renderSidebar(progress, topic && topic.id);
+  let page = "page-home", crumb = "Home";
   if (topic) { renderTopic(topic, progress); page = "page-topic"; crumb = `Topics / <strong>${topic.title}</strong>`; }
   else if (path === "results") { page = "page-results"; crumb = "Your work / <strong>My test results</strong>"; }
   else if (path === "leaderboard") {
