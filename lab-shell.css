@@ -14,3 +14,11 @@
 .course-steps a:hover { background: rgba(255, 255, 255, .08); }
 .course-steps + .progress { margin-top: 0; }
 .sidebar a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* Below 1100px the labs shrink the sidebar to a 76px icon rail but keep the labels, which then wrap
+   letter by letter. Show icons only there; lab-shell.js puts each label in a tooltip. */
+@media (max-width: 1100px) {
+  .sidebar .nav button, .course-nav a { font-size: 0; justify-content: center; }
+  .sidebar .nav button i, .course-nav i { font-size: 15px; width: auto; }
+  .course-steps { display: none; }
+}

@@ -6,7 +6,7 @@
   const i = COURSE.findIndex((t) => t.id === topicId);
   const topic = COURSE[i];
   if (!topic) return;
-  markProgress(topic.id, "lab");
+  markLab(topic.id);
   document.title = `${topic.lab.name} · SPICE CS 2400`;
 
   const home = "../index.html";
@@ -30,7 +30,13 @@
     ${topic.games.map((g) => link(`../play.html?game=${g.scene}`, "▶", `Play ${g.name}`)).join("")}
   </nav>`;
   homeBrand.after(course);
-  course.querySelectorAll('a[href^="../play.html"]').forEach((a) => a.addEventListener("click", () => markProgress(topic.id, "game")));
+
+  // On narrow screens the sidebar shows icons only, so each keeps its label as a tooltip.
+  sidebar.querySelectorAll(".nav button, .course-nav a").forEach((el) => {
+    const label = el.textContent.replace(el.querySelector("i") ? el.querySelector("i").textContent : "", "").trim();
+    if (!el.title) el.title = label;
+    if (!el.getAttribute("aria-label")) el.setAttribute("aria-label", label);
+  });
 
   const prev = COURSE[i - 1], next = COURSE[i + 1];
   const steps = document.createElement("div");

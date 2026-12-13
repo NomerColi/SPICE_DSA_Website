@@ -19,7 +19,10 @@
     <aside class="panel play-guide" id="guide"></aside>
     <div class="play-stage">
       <!-- The game is its own page (games/<Scene>/), shown here so the guide and the way back stay beside it. -->
-      <iframe id="game" title="Game" allow="fullscreen; autoplay; gamepad"></iframe>
+      <div class="play-frame">
+        <iframe id="game" title="Game" allow="fullscreen; autoplay; gamepad"></iframe>
+        <div class="play-cover" id="cover"></div>
+      </div>
       <p class="hint">Click the game to start using the mouse and keyboard. Esc frees the mouse so you can use this page again. The game's full-screen button is under it.</p>
     </div>
   </div>

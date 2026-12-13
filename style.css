@@ -40,6 +40,11 @@ a { color: #087b7b; }
 /* How much of a topic is done (lab, game, marked done); a tick replaces it when all are. */
 .nav .meter { margin-left: auto; flex: none; width: 26px; height: 5px; border-radius: 5px; background: rgba(255, 255, 255, .14); overflow: hidden; }
 .nav .meter span { display: block; height: 100%; background: linear-gradient(90deg, var(--teal), var(--gold)); }
+.account-box { margin-top: auto; padding: 14px; border: 1px solid rgba(255, 255, 255, .1); border-radius: 15px; background: rgba(255, 255, 255, .08); color: inherit; text-decoration: none; }
+.account-box:hover { border-color: var(--gold); }
+.account-box h4 { margin: 0 0 6px; font-size: 11px; color: #fff; }
+.account-box p { margin: 0; color: #abc0ca; font-size: 10.5px; line-height: 1.45; }
+.account-box b { color: var(--gold); font-family: var(--mono); }
 .nav .tick { margin-left: auto; color: var(--mint); font-weight: 900; }
 
 .main { min-width: 0; }
@@ -49,7 +54,7 @@ a { color: #087b7b; }
 }
 .crumb { font-size: 12px; color: var(--muted); }
 .crumb strong { color: var(--ink); }
-.badge { font-size: 10.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 20px; background: #fff; padding: 7px 11px; }
+.badge { text-decoration: none; font-size: 10.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 20px; background: #fff; padding: 7px 11px; }
 
 .content { padding: 26px 28px 40px; max-width: 1080px; display: grid; gap: 18px; }
 /* Grid children may shrink, so a wide code block scrolls inside its card instead of widening the page. */
@@ -88,7 +93,7 @@ pre code { background: none; padding: 0; color: inherit; font: inherit; }
 a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
 /* Home */
-.route .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+.route .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px; }
 .step { border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: #fbfdfe; }
 .step b { color: var(--navy); }
 .step p { margin: 4px 0 0; font-size: 13px; }
@@ -113,6 +118,7 @@ th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid var(--line
 th { color: var(--muted); font-weight: 700; font-size: 12px; }
 .ops td:last-child { font-family: var(--mono); font-size: 12.5px; color: var(--navy); }
 .table-wrap { overflow-x: auto; }
+.times td:last-child { font-family: inherit; font-size: 13px; color: var(--ink); }
 .watch { border-left: 4px solid var(--coral); }
 .practice-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 6px; }
 .practice { border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; align-items: flex-start; }
@@ -199,13 +205,45 @@ td.total { font-weight: 800; }
 .terms dt { font-weight: 750; color: var(--navy); }
 .terms dd { margin: 0 0 0 0; color: var(--muted); }
 .play-stage { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
-.play-stage iframe { flex: 1; width: 100%; min-height: 420px; border: 0; border-radius: 14px; background: var(--navy); box-shadow: var(--shadow); }
+.play-frame { position: relative; flex: 1; min-height: 420px; border-radius: 14px; overflow: hidden; background: var(--navy); box-shadow: var(--shadow); }
+.play-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.play-cover { position: absolute; inset: 0; display: grid; place-items: center; background: var(--navy); padding: 24px; }
+.play-cover[hidden] { display: none; }
+.load-box { max-width: 380px; color: #e8f1f4; text-align: center; }
+.load-box b { font-size: 17px; }
+.load-text { color: #abc0ca; font-size: 13px; line-height: 1.5; }
+.load-bar { height: 7px; border-radius: 10px; background: rgba(255, 255, 255, .13); overflow: hidden; }
+.load-bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--teal), var(--gold)); transition: width .3s; }
+.play-guide .tag { margin-bottom: 4px; }
 .play-stage .hint { margin-top: 8px; }
 @media (max-width: 860px) {
   .play-page { height: auto; }
   .play-layout { grid-template-columns: 1fr; padding: 14px; }
-  .play-stage iframe { height: 70vh; flex: none; }
+  .play-frame { height: 70vh; flex: none; }
 }
 .play-all { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
 .play-all h2 { margin: 0 0 4px; }
 .play-all p { margin: 0; color: var(--muted); }
+
+/* Topic quiz. */
+.quiz .question { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 0 0 10px; }
+.quiz legend { font-weight: 750; color: var(--navy); padding: 0 4px; }
+.quiz .option { display: flex; align-items: center; gap: 8px; padding: 5px 2px; cursor: pointer; font-size: 13.5px; }
+.quiz .option input { accent-color: var(--teal); margin: 0; }
+.quiz .why:empty { display: none; }
+.quiz .why { margin: 6px 0 0; font-size: 12.5px; }
+.quiz .question.right { border-color: var(--right); background: var(--right-bg); }
+.quiz .question.wrong { border-color: var(--wrong); background: var(--wrong-bg); }
+.practice-status { margin-top: 8px; font-size: 11.5px; font-weight: 750; color: #087b7b; }
+.practice.is-game .practice-status { color: var(--mint); }
+
+/* Account page. */
+.account-card { display: grid; gap: 8px; max-width: 560px; }
+.account-card > label { font-weight: 800; color: var(--navy); margin-top: 6px; }
+.account-card .field { font: inherit; padding: 9px 12px; border: 2px solid var(--line); border-radius: 10px; max-width: 360px; }
+.account-card .field:focus { outline: none; border-color: var(--teal); }
+.account-card button.primary { justify-self: start; }
+.key-show { display: flex; align-items: baseline; gap: 14px; }
+.key-show span { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .12em; }
+.key-show b { font: 800 34px var(--mono); color: var(--navy); letter-spacing: 6px; }
+.not-found { max-width: 560px; margin: 12vh auto 0; }
