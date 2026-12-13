@@ -52,7 +52,7 @@
         updateBannerVisibility();
       }
 
-      var buildUrl = "Build";
+      var buildUrl = location.hostname === "spice-dsa.netlify.app" ? "https://nomercoli.github.io/SPICE_DSA_Website/games/PointerPlayground/Build" : "Build";
       var loaderUrl = buildUrl + "/PointerPlayground.loader.js";
       var config = {
         arguments: [],
