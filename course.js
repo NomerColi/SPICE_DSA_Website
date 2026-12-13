@@ -49,7 +49,7 @@ size++;`,
       { q: "Two pointers start at both ends and one moves inward each step. How many steps for n items?", options: ["About n", "About n²", "About log n", "Exactly 2"], answer: 0, why: "Each step moves one pointer closer; they meet after at most n − 1 steps." },
     ],
     games: [
-      { scene: "Halloween", name: "The Haunted Cube", minutes: 30, group: true, about: "Ghosts scramble a Rubik's cube stored as int[6][9]. Read faces, follow a turn through the array, and unscramble it as a group." },
+      { scene: "Halloween", name: "The Haunted Cube", minutes: 30, group: true, about: "Ghosts scramble a Rubik's cube stored as int[6][9]. Read faces, follow a turn through the array, and unscramble it." },
       { scene: "ContainerWithMostWater", name: "Container With Most Water", minutes: 10, about: "Two pointers walk in from both ends of a row of walls to find the biggest container in one pass." },
     ],
   },
@@ -407,9 +407,9 @@ const GAME_GUIDES = {
   },
   Halloween: {
     problem: [
-      "A kind ghost's Rubik's cube is haunted. Ghosts dive into its stickers and scramble it, and your group solves it again.",
+      "A kind ghost's Rubik's cube is haunted. Ghosts dive into its stickers and scramble it, and you solve it again.",
       "Then you find out how a program keeps the cube: as one 2D array, <code>int[6][9]</code>. Each row is a face and each cell is one sticker. A cell holds a number that stands for its colour. Turning a face only moves numbers from cell to cell.",
-      "It is a group game. You type your group number and answer a short test before and after.",
+      "You answer a short test before and after. On this site you play on your own, as your account; in class the VR version is played in groups.",
     ],
     terms: [
       ["Array", "A fixed number of cells side by side. You reach any cell by its index in one step."],
@@ -531,6 +531,19 @@ const GAME_CONTROLS = [
 
 const PROGRESS_KEY = "spice-course-progress";
 const ACCOUNT_KEY = "spice-account";
+const AFTER_SIGN_IN_KEY = "spice-after-sign-in";
+
+// Every page needs a signed-in account, so progress and the web games' runs always belong to a student.
+// Without one this sends the visitor to the Account page, remembering where they were going.
+function requireAccount() {
+  try {
+    const a = JSON.parse(localStorage.getItem(ACCOUNT_KEY));
+    if (a && a.key) return true;
+    sessionStorage.setItem(AFTER_SIGN_IN_KEY, location.pathname + location.search + location.hash);
+  } catch (e) { /* storage blocked: the Account page says it can't keep a sign-in */ }
+  location.replace("/index.html#/account");
+  return false;
+}
 
 // Progress, kept in this browser's localStorage (no cookies) and, when signed in, in the student's
 // SPICE account (account.js): { v: 2, topics: { <topicId>: { lab, quiz } }, games: { <Scene>: { played, completed } } }.

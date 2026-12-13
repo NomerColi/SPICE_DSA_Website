@@ -42,7 +42,7 @@ function renderSidebar(progress, openTopicId) {
   $("saved-where").textContent = account ? "Progress is saved to your account" : "Progress is saved in this browser";
   $("account-box").innerHTML = account
     ? `<h4>${escapeText(account.name)}</h4><p>Key <b>${escapeText(account.key)}</b>: type it in a VR game's menu to save progress there.</p>`
-    : `<h4>Not signed in</h4><p>Progress stays in this browser. Sign in to keep it across devices and in VR.</p>`;
+    : `<h4>Not signed in</h4><p>Sign in or make an account to start.</p>`;
 
   // Home's main button picks up at the first topic whose quiz isn't passed.
   const done = doneCount(progress);
@@ -153,15 +153,18 @@ function renderTopic(topic, progress) {
 
 function renderTeachers() {
   const rows = COURSE.flatMap((t, i) => t.games.map((g) =>
-    `<tr><td>${i + 1}. ${t.title}</td><td><a href="${gameUrl(g.scene)}">${g.name}</a></td><td>about ${g.minutes} min${g.group ? ", in groups, with a pre and post test" : ""}</td></tr>`));
+    `<tr><td>${i + 1}. ${t.title}</td><td><a href="${gameUrl(g.scene)}">${g.name}</a></td><td>about ${g.minutes} min${g.group ? " (in class: groups in VR, with a pre and post test)" : ""}</td></tr>`));
   $("teacher-table").innerHTML = rows.join("");
 }
 
 function renderAccount() {
   const page = $("page-account");
   const account = currentAccount();
-  page.replaceChildren(html("div", "hero", `<div><div class="eyebrow">Your work</div><h1>Account</h1>
-    <p>One account keeps your progress on every computer and in VR: labs opened, games finished and quizzes passed.</p></div>`));
+  page.replaceChildren(html("div", "hero", account
+    ? `<div><div class="eyebrow">Your work</div><h1>Account</h1>
+    <p>One account keeps your progress on every computer and in VR: labs opened, games finished and quizzes passed.</p></div>`
+    : `<div><div class="eyebrow">Welcome to SPICE</div><h1>Sign in to start</h1>
+    <p>Sign in, or make an account if this is your first time. Your account keeps your progress on every computer and in VR, and the games on this site save your runs to it.</p></div>`));
   if (account) {
     const card = html("div", "panel card account-card", `
       <p>Signed in as <b>${escapeText(account.name)}</b>.</p>
@@ -206,7 +209,10 @@ function renderAccount() {
     status.textContent = "Talking to the SPICE server…";
     try {
       await accountSignIn(form.elements.mode.value, form.querySelector("#acct-name").value, form.querySelector("#acct-password").value);
-      route();
+      // Back to where they were going before being asked to sign in, or home.
+      let next = null;
+      try { next = sessionStorage.getItem(AFTER_SIGN_IN_KEY); sessionStorage.removeItem(AFTER_SIGN_IN_KEY); } catch (e) { /* home */ }
+      if (next && !next.endsWith("#/account")) location.href = next; else location.hash = "#/";
     } catch (e) {
       status.textContent = e.message;
       status.classList.add("error");
@@ -219,6 +225,7 @@ const PAGES = ["page-home", "page-topic", "page-account", "page-teachers", "page
 
 function route() {
   const path = location.hash.replace(/^#\/?/, "");
+  if (path !== "account" && !currentAccount()) return requireAccount(); // the hash change routes again
   const progress = loadProgress();
   const quiz = path.endsWith("/quiz");
   const topicPath = quiz ? path.slice(0, -"/quiz".length) : path;

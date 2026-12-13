@@ -1,6 +1,7 @@
 // The play page: play.html?game=<Scene> shows games/<Scene>/ with the game's guide on the left and a way back.
 // Only scenes named in GAME_GUIDES are loaded, so the address can't point the frame anywhere else.
 (function () {
+  if (!requireAccount()) return; // web games play as the signed-in student
   const scene = new URLSearchParams(location.search).get("game");
   const guide = Object.prototype.hasOwnProperty.call(GAME_GUIDES, scene) ? GAME_GUIDES[scene] : null;
   const panel = document.getElementById("guide");
@@ -37,7 +38,7 @@
 
   // Guide text is our own (course.js), so it may hold <code> tags.
   const list = (rows) => `<dl class="terms">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`;
-  const length = game && game.minutes ? `<span class="tag">About ${game.minutes} min${game.group ? " · in groups" : ""}</span>` : "";
+  const length = game && game.minutes ? `<span class="tag">About ${game.minutes} min</span>` : "";
   panel.innerHTML = `
     <div class="eyebrow">${topic ? `Topic ${i + 1} · ${topic.title}` : "Every activity"}</div>
     <h1>${name}</h1>${length}

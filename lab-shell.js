@@ -2,6 +2,7 @@
 // topic guide and its games, and previous/next topic links sit above the lab's progress box.
 // Each lab includes course.js and this file with data-topic set to its topic id.
 (function () {
+  if (!requireAccount()) return;
   const topicId = document.currentScript.dataset.topic;
   const i = COURSE.findIndex((t) => t.id === topicId);
   const topic = COURSE[i];
